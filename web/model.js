@@ -80,6 +80,16 @@ export class FanModel {
     return out;
   }
 
+  // Anteile aller Vereine in einer einzelnen Gemeinde (Index in this.gem).
+  placeShares(gi, p) {
+    const { C } = this;
+    const s = this.size(p.m);
+    let natSum = 0, sum = 0;
+    const nat = s.map((x) => { const v = x ** p.gamma; natSum += v; return v; });
+    const w = s.map((x, c) => { const v = x ** p.alpha / (this.dist[gi * C + c] + p.d0) ** p.beta; sum += v; return v; });
+    return Float64Array.from(w, (v, c) => (1 - p.lam) * (v / sum) + (p.lam * nat[c]) / natSum);
+  }
+
   // Einwohnergewichteter Anteil für eine Region aus mehreren Kreisen.
   regionShare(shares, prefixes, exclude = []) {
     const C = this.C;

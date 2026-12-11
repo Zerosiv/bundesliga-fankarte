@@ -46,8 +46,8 @@ Die Liga wird nur als Label angezeigt.
 |---|---|---|
 | 1 | Recherche, Datenbasis, Quellen-Report | erledigt |
 | 2 | Basismodell + Karte (Dominanz, Anteile, Sättigung, Regler, Vereinsfokus, Duell, Stadien) | erledigt |
-| 3 | Fanclub-Daten (Pilot), Abgleich mit den Grenzfällen, Kalibrierung | Pilot: BVB ausgewertet, siehe [fanclubs.md](fanclubs.md) |
-| 4 | Ortssuche, Feinschliff der Farben | offen |
+| 3 | Fanclub-Daten (Pilot), Abgleich mit den Grenzfällen, Kalibrierung | erledigt (Pilot BVB, siehe [fanclubs.md](fanclubs.md)) |
+| 4 | Ortssuche, Feinschliff der Farben | erledigt |
 | 5 | Crowdsourcing (PLZ + Verein), Spam-Schutz, Impressum/Datenschutz, Launch | offen |
 
 ## Erkenntnis aus dem Rohtest (Stufe 1)
@@ -86,11 +86,23 @@ der Zuschauerschnitt.
 Vorsicht: 12 Fälle bei 6 Parametern laden zur Überanpassung ein. Die Grenzfälle sind ein
 Plausibilitätscheck, keine Wahrheit.
 
-**Farben:** Vereine, deren Gebiete bei den Startwerten aneinandergrenzen oder deren Stadien
-weniger als 60 km auseinanderliegen, müssen sich im OKLab-Abstand um mindestens 15
-unterscheiden. Größere Vereine behalten ihre Farbe. Kleinere weichen in dieser Reihenfolge aus:
-Zweitfarbe (falls nicht Weiß/Schwarz),
-dunklere Eigenfarbe, leicht gedrehter Farbton, Schwarz zuletzt (verblasst zu
-Grau und sieht dann aus wie „umkämpft“).
-Bekannte Schwäche: Im Süden grenzen viele rote Vereine aneinander. VfB und FCK landen deshalb
-bei Magenta. Feinschliff in Stufe 4; Farben lassen sich in `data/pool.csv` überschreiben.
+**Farben (seit Stufe 4):** Größere Vereine wählen zuerst. Jeder Verein bekommt die Variante, die
+seiner Vereinsfarbe am nächsten liegt (Farbton höchstens ±24° gedreht, heller oder dunkler) und
+dabei zwei Regeln erfüllt. Erstens: Zu Vereinen, deren Gebiete bei den Startwerten aneinandergrenzen
+oder deren Stadien weniger als 60 km auseinanderliegen, beträgt der OKLab-Abstand mindestens 15.
+Zweitens: Unter allen Vereinen mit eigenem Gebiet beträgt er mindestens 6, damit es keine Zwillinge
+in der Legende gibt. Dunkelblaue Zweitfarben werden aufgehellt genutzt, zum Beispiel bei Leipzig.
+Schwarz ist nur letzte Option, weil es beim Abblassen grau wird und dann wie „umkämpft“ aussieht.
+Ergebnis im Süden: Frankfurt Bordeaux, Stuttgart Orangerot, Lautern Himbeere, Nürnberg Pflaume,
+Freiburg Pink. Bei rund zehn roten Vereinen geht Vereinsfarbe plus Unterscheidbarkeit nicht ohne
+Kompromisse. Farben lassen sich in `data/pool.csv` überschreiben.
+
+**Duell:** Die Skala hat eine helle Mitte. Bei 80:20 oder deutlicher erscheint die volle Vereinsfarbe.
+Ein knappes Rennen wird blass dargestellt, ebenso Kreise, in denen beide Vereine zusammen kaum Fans
+haben. Vorher war die Mitte grau, und BVB-Gelb wurde zu Khaki.
+
+**Ortssuche:** Die Suche findet Gemeinden (10.949), Landkreise und Postleitzahlen. Die PLZ werden
+erst beim ersten Ziffern-Tippen geladen, rund 250 KB. Ein Treffer zoomt auf den Kreis, setzt einen
+Pin und zeigt die Anteile genau für diese Gemeinde, darunter den Kreis zum Vergleich. Umlaute dürfen
+ausgeschrieben werden („Muenchen“). Direktlinks: `#ort=<Gemeindeschlüssel>` oder
+`#kreis=<Kreisschlüssel>`. Auf dem Handy steht die Suche über der Karte.

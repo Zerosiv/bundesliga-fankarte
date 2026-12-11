@@ -52,30 +52,45 @@ function rotateHue(hex, deg) {
 }
 const chroma = (hex) => { const [, a, b] = hexToOklab(hex); return Math.hypot(a, b); };
 
-// Vereine, deren Gebiete auf der Karte aneinandergrenzen (isNeighbor), sollen sich farblich
-// unterscheiden (OKLab-Abstand >= minDelta). Größere Vereine behalten ihre Farbe, kleinere
-// weichen aus: Zweitfarbe, dann leicht gedrehter Farbton, dann hellere/dunklere Varianten.
-// Die Zuordnung passiert einmal beim Laden, damit jeder Verein seine Farbe behält.
-export function assignColors(clubs, isNeighbor, { minDelta = 15 } = {}) {
+// Farbvergabe, einmal beim Laden, damit jeder Verein beim Spielen mit den Reglern seine Farbe behält.
+// Größere Vereine wählen zuerst. Jeder Verein bekommt die Variante, die seiner Vereinsfarbe am
+// nächsten liegt und trotzdem
+//   - zu Vereinen mit angrenzendem Gebiet (isNeighbor) mindestens minDelta Abstand hat und
+//   - zu allen Vereinen mit eigenem Gebiet (isProminent) mindestens minGlobal,
+// damit sich auch nicht benachbarte Vereine in der Legende auseinanderhalten lassen.
+// Varianten: Farbton um bis zu ±24° gedreht, heller oder dunkler. Sehr dunkle Töne sind tabu, weil sie
+// beim Abblassen grau wirken und dann wie "umkämpft" aussehen. Schwarz bleibt letzte Option.
+export function assignColors(clubs, isNeighbor, { minDelta = 15, minGlobal = 6, isProminent = () => true } = {}) {
   const order = [...clubs.keys()].sort((a, b) => clubs[b].groesse - clubs[a].groesse);
   const color = new Array(clubs.length);
   const nearWhite = (h) => hexToOklab(h)[0] > 0.9 && chroma(h) < 0.05;
-  const nearBlack = (h) => hexToOklab(h)[0] < 0.3;
+  // Schwarz/Anthrazit, nicht aber kräftiges Dunkelblau (das wird aufgehellt verwendet)
+  const nearBlack = (h) => hexToOklab(h)[0] < 0.3 && chroma(h) < 0.05;
+  const variants = (h) => {
+    const out = [];
+    for (const dl of [0, -0.07, 0.07, -0.14, 0.12, -0.2])
+      for (const dh of [0, 12, -12, 24, -24]) {
+        const [L, a, b] = hexToOklab(rotateHue(h, dh));
+        out.push(oklabToHex([Math.min(0.86, Math.max(0.38, L + dl)), a, b]));
+      }
+    return out;
+  };
   for (const i of order) {
     const c = clubs[i];
-    const near = order.filter((j) => color[j] && isNeighbor(i, j));
-    const base = [c.farbe1, c.farbe2].filter((h) => !nearWhite(h));
+    const base = [c.farbe1, c.farbe2].filter((h) => h && !nearWhite(h));
     const colorful = base.filter((h) => !nearBlack(h));
-    // Schwarz verblasst auf der Karte zu Grau und sieht dann wie "umkämpft" aus,
-    // deshalb nur als letzte Option.
-    const cands = [...colorful];
-    for (const h of colorful) cands.push(shiftL(h, -0.18), rotateHue(h, 20), rotateHue(h, -20), shiftL(h, -0.26));
-    for (const h of colorful) cands.push(rotateHue(shiftL(h, -0.12), 30), rotateHue(shiftL(h, -0.12), -30), shiftL(h, 0.12));
-    for (const h of colorful) cands.push(rotateHue(h, 50), rotateHue(h, -50));
+    const ref = colorful.length ? colorful : base;
+    const cost = (h) => Math.min(...ref.map((b) => deltaE(h, b)));
+    const cands = [...new Set(colorful.flatMap(variants))].sort((x, y) => cost(x) - cost(y));
     cands.push(...base.filter(nearBlack));
-    const score = (h) => (near.length ? Math.min(...near.map((j) => deltaE(h, color[j]))) : 100);
-    const first = cands.find((h) => score(h) >= minDelta);
-    color[i] = first ?? cands.reduce((best, h) => (score(h) > score(best) ? h : best), cands[0]);
+    const near = order.filter((j) => color[j] && isNeighbor(i, j));
+    const glob = isProminent(i) ? order.filter((j) => color[j] && isProminent(j)) : [];
+    const minTo = (h, set) => (set.length ? Math.min(...set.map((j) => deltaE(h, color[j]))) : 100);
+    const fit = (h) => Math.min(minTo(h, near) / minDelta, minTo(h, glob) / minGlobal);
+    const first = cands.find((h) => fit(h) >= 1);
+    // Kein Kandidat erfüllt alles: bestmöglicher farbiger Kandidat, Schwarz nur ohne Alternative
+    const pool = colorful.length ? cands.filter((h) => !nearBlack(h)) : cands;
+    color[i] = first && !(colorful.length && nearBlack(first)) ? first : pool.reduce((best, h) => (fit(h) > fit(best) ? h : best), pool[0]);
     c.farbeKarte = color[i];
   }
   return color;

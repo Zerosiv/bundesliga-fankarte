@@ -51,12 +51,15 @@
 
     <aside class="side">
       <section class="card" id="detail-card" aria-labelledby="detail-title">
-        <h2 id="detail-title">Landkreis</h2>
-        <label class="field" for="kreis-select">
-          <span class="sr-only">Landkreis auswählen</span>
-          <select id="kreis-select"><option value="">Landkreis wählen …</option></select>
-        </label>
-        <div id="detail"></div>
+        <h2 id="detail-title">Ort suchen</h2>
+        <div class="search">
+          <label for="place-search" class="sr-only">Ort, Postleitzahl oder Landkreis</label>
+          <input id="place-search" type="search" role="combobox" autocomplete="off" spellcheck="false"
+            aria-autocomplete="list" aria-expanded="false" aria-controls="place-results"
+            placeholder="Ort, PLZ oder Landkreis" enterkeyhint="search">
+          <ul id="place-results" class="results" role="listbox" aria-label="Suchtreffer" hidden></ul>
+        </div>
+        <div id="detail" aria-live="polite"></div>
       </section>
 
       <section class="card" aria-labelledby="slider-title">
@@ -76,6 +79,7 @@
   <footer class="wrap foot">
     Geodaten © GeoBasis-DE / BKG (2025), <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a> ·
     Vereinsdaten: Wikipedia (CC BY-SA 4.0), Wikidata ·
+    Postleitzahlen: <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0) ·
     Methodik und Code auf <a href="https://github.com/Zerosiv/bundesliga-fankarte">GitHub</a> ·
     Hobbyprojekt ohne Verbindung zu Vereinen oder Ligen.
   </footer>

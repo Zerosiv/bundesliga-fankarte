@@ -64,6 +64,8 @@ Links:
 - Geodaten: © GeoBasis-DE / BKG (2025), [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0). Namensnennung auf der Karte ist Pflicht.
 - Wikipedia: Zahlen stammen aus Artikeln unter CC BY-SA 4.0. Die Quelle wird genannt.
 - Wikidata: CC0.
+- Postleitzahlen: [GeoNames](https://www.geonames.org/), CC BY 4.0, über den GitHub-Spiegel
+  zauberware/postal-codes-json-xml-csv. Namensnennung steht im Fußbereich der Karte.
 - Fanclubs: Aus der öffentlichen BVB-Fanclub-Karte werden nur Anzahlen je Gemeinde abgeleitet, ohne Namen oder Kontakte.
 - Vereinslogos werden bewusst nicht verwendet (Markenrecht), nur Namen und Farben.
 

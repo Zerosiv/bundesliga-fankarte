@@ -26,18 +26,22 @@ data/
   clubs.csv           erzeugt: Koordinaten, Zuschauer, Mitglieder, Quellen
   kreise.topo.json    erzeugt: 400 Landkreise (vereinfacht) mit Einwohnern
   gemeinden.csv       erzeugt: 10.949 Gemeinden als Punkte mit Einwohnern
+  plz.csv             erzeugt: Postleitzahl -> Gemeinde für die Ortssuche
+  fanclubs/bvb.csv    erzeugt: BVB-Fanclubs je Gemeinde (nur Anzahlen)
 pipeline/
   fetch_sources.py    lädt Rohdaten nach pipeline/cache/ (nicht im Repo)
   fanclubs_bvb.py     BVB-Fanclubs je Gemeinde -> data/fanclubs/bvb.csv
   validate_fanclubs.py  Abgleich Fanclubs vs. Modell (Stufe-3-Pilot)
   build_clubs.py      pool.csv + Cache -> clubs.csv
   build_geo.sh        BKG-Geodaten -> kreise.topo.json, gemeinden.csv
+  build_plz.py        GeoNames-PLZ -> plz.csv
   model.py            Referenzmodell (Python)
   calibrate.py        Rastersuche der Startwerte gegen die Grenzfälle
 docs/
   konzept.md          Ziel, Entscheidungen, Stufenplan
   quellen.md          Quellen-Report, Lizenzen, Lücken
   grenzfaelle.md      Validierungsfälle für das Modell
+  fanclubs.md         Fanclub-Pilot (Stufe 3)
 ```
 
 ## Daten neu bauen
@@ -47,6 +51,7 @@ python pipeline/fetch_sources.py
 npm install
 python pipeline/build_clubs.py
 bash pipeline/build_geo.sh
+python pipeline/build_plz.py
 ```
 
 ## Quellen

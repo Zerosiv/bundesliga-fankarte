@@ -102,7 +102,7 @@ def main():
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with open(OUT, "w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator="\n")
         w.writerow(["AGS", "KRS", "anzahl"])
         for ags in sorted(counts):
             w.writerow([ags, ags[:5], counts[ags]])

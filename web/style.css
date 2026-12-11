@@ -43,7 +43,9 @@ h1 { font: 700 clamp(32px, 4.6vw, 50px)/1.05 var(--display); margin: 0; letter-s
 .modes button[aria-selected="true"] { background: var(--pitch); color: var(--pitch-ink); }
 
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 16px; padding-block: 16px; align-items: start; }
-@media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
 
 .card, .mapcard { background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
 .card { padding: 16px; }
@@ -95,7 +97,20 @@ button.row:hover { background: var(--soft); }
 .bar-row .num { text-align: right; }
 .detail-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 12px 0 8px; }
 .detail-head strong { font: 600 24px/1.1 var(--display); }
-.field select { width: 100%; }
+.detail-head.sub strong { font-size: 19px; }
+
+/* Ortssuche */
+.search { position: relative; }
+.search input { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 16px; }
+.results { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 10; list-style: none; margin: 0; padding: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.16); max-height: 340px; overflow-y: auto; }
+.results li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 10px; border-radius: 7px; min-height: 40px; cursor: pointer; }
+.results li span:first-child { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.results li span:last-child { flex-shrink: 0; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.results li[aria-selected="true"], .results li[role=option]:hover { background: var(--soft); }
+.results li.note { color: var(--ink-2); cursor: default; font-size: 14px; }
+.pin { pointer-events: none; }
+.pin path { fill: var(--ink); stroke: var(--card); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.pin circle { fill: var(--card); }
 
 /* Regler */
 .slider { margin-bottom: 14px; }
@@ -115,3 +130,5 @@ button.row:hover { background: var(--soft); }
 .foot { padding-block: 4px 28px; font-size: 13px; color: var(--ink-3); }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
 @media (max-width: 700px) { .map-tools { position: static; background: none; padding: 0 12px 4px; } }
+/* Auf dem Handy steht die Ortssuche über der Karte (am Dateiende, damit es .side überschreibt) */
+@media (max-width: 960px) { .side { display: contents; } #detail-card { order: -1; } }

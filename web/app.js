@@ -9,8 +9,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", 
 
 // Neutraltöne der Karte je Farbschema (CSS-Variablen mit light-dark() sind in JS nicht auflösbar)
 const THEMES = {
-  light: { neutral: "#ecebe6", light: "#f3f2ee", mid: "#c9c8c2", ramp: "#555555" },
-  dark: { neutral: "#2b2c29", light: "#232421", mid: "#5a5a55", ramp: "#c9c8c2" },
+  light: { neutral: "#ecebe6", light: "#f3f2ee", ramp: "#555555" },
+  dark: { neutral: "#2b2c29", light: "#232421", ramp: "#c9c8c2" },
 };
 const darkQuery = matchMedia("(prefers-color-scheme: dark)");
 const theme = () => {
@@ -27,7 +27,7 @@ const SLIDERS = [
   { key: "gamma", label: "Konzentration des Grundanteils", min: 0.5, max: 4, step: 0.1, help: "Hoch = der Grundanteil geht fast nur an die größten Vereine." },
 ];
 
-const state = { mode: "dominanz", params: { ...DEFAULTS }, selected: null, focus: "bayern", duelA: "bvb", duelB: "schalke" };
+const state = { mode: "dominanz", params: { ...DEFAULTS }, selected: null, place: null, focus: "bayern", duelA: "bvb", duelB: "schalke" };
 
 // ---------- Laden mit sichtbarem Fortschritt ----------
 const loader = document.getElementById("loader");
@@ -100,7 +100,8 @@ model.size(DEFAULTS.m).forEach((s, i) => (clubs[i].groesse = s));
     .forEach((ns, k) => ns.forEach((n) => { if (dom[k] !== dom[n]) pairs.add(dom[k] * C + dom[n]); }));
   const isNeighbor = (i, j) => pairs.has(i * C + j) || pairs.has(j * C + i) ||
     haversine(clubs[i].lat, clubs[i].lon, clubs[j].lat, clubs[j].lon) < 60;
-  assignColors(clubs, isNeighbor);
+  const prominent = new Set(dom);
+  assignColors(clubs, isNeighbor, { isProminent: (i) => prominent.has(i) });
 }
 
 // ---------- Karte ----------
@@ -109,11 +110,18 @@ const g = svg.append("g");
 const gKreise = g.append("g");
 const gLand = g.append("g");
 const gStadien = g.append("g");
+const gPin = g.append("g").attr("class", "pin").style("display", "none");
 const projection = d3.geoMercator();
 const path = d3.geoPath(projection);
 let zoomK = 1;
 
-const placeStadien = () => gStadien.selectAll("g").attr("transform", (c) => `translate(${projection([c.lon, c.lat])}) scale(${1 / zoomK})`);
+const placeStadien = () => {
+  gStadien.selectAll("g").attr("transform", (c) => `translate(${projection([c.lon, c.lat])}) scale(${1 / zoomK})`);
+  if (state.place != null) {
+    const pg = model.gem[state.place];
+    gPin.attr("transform", `translate(${projection([pg.lon, pg.lat])}) scale(${1 / zoomK})`);
+  }
+};
 function layout() {
   const { width, height } = svg.node().getBoundingClientRect();
   projection.fitExtent([[12, 12], [width - 12, height - 12]], { type: "FeatureCollection", features: kreise });
@@ -127,7 +135,7 @@ gKreise.selectAll("path").data(kreise).join("path")
   .on("mouseenter", function () { if (!this.classList.contains("selected")) d3.select(this).raise(); })
   .on("mousemove", (ev, f) => showTooltip(ev, f))
   .on("mouseleave", hideTooltip)
-  .on("click", (ev, f) => select(f.properties.AGS, true));
+  .on("click", (ev, f) => select(f.properties.AGS, { fromMap: true }));
 
 gLand.append("path").attr("class", "land")
   .datum(topojson.mesh(topo, topo.objects.kreise, (a, b) => a.properties.LKZ !== b.properties.LKZ));
@@ -148,15 +156,33 @@ d3.select("#zoom-reset").on("click", () => svg.transition().duration(400).call(z
 d3.select("#toggle-stadien").on("change", (ev) => gStadien.style("display", ev.target.checked ? null : "none"));
 new ResizeObserver(layout).observe(svg.node());
 
-function select(ags, fromMap = false) {
+gPin.append("path").attr("d", "M0,0 C-2,-6 -8,-9 -8,-15 A8,8 0 1 1 8,-15 C8,-9 2,-6 0,0 Z");
+gPin.append("circle").attr("cy", -15).attr("r", 3);
+
+// Auswahl eines Landkreises, optional mit Gemeinde (place = Index in model.gem)
+function select(ags, { fromMap = false, place = null, zoomTo = false } = {}) {
   state.selected = ags || null;
-  document.getElementById("kreis-select").value = state.selected ?? "";
+  state.place = place;
+  if (fromMap) document.getElementById("place-search").value = "";
+  gPin.style("display", place == null ? "none" : null);
+  placeStadien();
   renderSelection();
   renderDetail();
+  const hash = place != null ? `#ort=${model.gem[place].AGS}` : ags ? `#kreis=${ags}` : "";
+  history.replaceState(null, "", hash || location.pathname + location.search);
+  if (zoomTo && ags) zoomToKreis(kreisIndex.get(ags));
   // Auf dem Handy liegt die Detailansicht unter der Karte: dorthin scrollen
   if (fromMap && matchMedia("(max-width: 960px)").matches) {
     document.getElementById("detail-card").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   }
+}
+function zoomToKreis(ki) {
+  const { width, height } = svg.node().getBoundingClientRect();
+  const [[x0, y0], [x1, y1]] = path.bounds(kreise[ki]);
+  const k = Math.min(6, 0.35 / Math.max((x1 - x0) / width, (y1 - y0) / height));
+  const t = d3.zoomIdentity.translate(width / 2, height / 2).scale(Math.max(1, k)).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  (reduce ? svg : svg.transition().duration(600)).call(zoom.transform, t);
 }
 
 // ---------- Berechnung & Einfärbung ----------
@@ -180,11 +206,11 @@ function fillFor(ki, T) {
   }
   const A = clubs[clubIdx.get(state.duelA)], B = clubs[clubIdx.get(state.duelB)];
   const a = row[clubIdx.get(A.id)], b = row[clubIdx.get(B.id)];
-  // 80:20 oder deutlicher = volle Farbe; blass, wo beide Vereine zusammen unter 15 % liegen
+  // Helle Mitte: 80:20 oder deutlicher = volle Farbe; knapp oder beide zusammen unter 15 % = blass
   const v = a / (a + b);
   const t = Math.min(1, (Math.abs(v - 0.5) * 2) / 0.6);
-  const base = mix(T.mid, v >= 0.5 ? A.farbeKarte : B.farbeKarte, t);
-  return mix(T.light, base, 0.2 + 0.8 * Math.min(1, (a + b) / 0.15));
+  const r = Math.min(1, (a + b) / 0.15);
+  return mix(T.light, v >= 0.5 ? A.farbeKarte : B.farbeKarte, 0.08 + 0.92 * t * (0.15 + 0.85 * r * r));
 }
 
 function renderMap() {
@@ -290,38 +316,132 @@ function renderLegend(list) {
     d3.select("#legend-title").text(`${A.kurz} gegen ${B.kurz}`);
     let wa = 0, wb = 0;
     kreisIds.forEach((_, k) => (shares[k * C + clubIdx.get(A.id)] >= shares[k * C + clubIdx.get(B.id)] ? wa++ : wb++));
-    el.html(`<div class="ramp" style="background:linear-gradient(90deg, ${B.farbeKarte}, ${T.mid}, ${A.farbeKarte})"></div>
+    el.html(`<div class="ramp" style="background:linear-gradient(90deg, ${B.farbeKarte}, ${T.light}, ${A.farbeKarte})"></div>
       <div class="ramp-labels"><span>${esc(B.kurz)} vorn</span><span>50:50</span><span>${esc(A.kurz)} vorn</span></div>
       ${swatchRow(A, wa + " Kreise")}${swatchRow(B, wb + " Kreise")}
-      <p class="muted small">Kräftig = mindestens 80:20 für einen Verein. Blass = beide zusammen unter 15 % der Fans.</p>`);
+      <p class="muted small">Kräftig = mindestens 80:20 für einen Verein. Blass = knappes Rennen oder beide zusammen unter 15 % der Fans.</p>`);
   }
 }
+
+const shareRows = (row, n) => {
+  const order = [...row.keys()].sort((a, b) => row[b] - row[a]);
+  const top = order.slice(0, n), max = row[top[0]];
+  const rest = 1 - d3.sum(top, (i) => row[i]);
+  return top.map((i) => `<div class="bar-row"><span class="name">${esc(clubs[i].kurz)}</span>
+      <div><div class="bar" style="width:${(100 * row[i]) / max}%;background:${clubs[i].farbeKarte}"></div></div>
+      <span class="num">${pct(row[i])}</span></div>`).join("") +
+    `<div class="bar-row"><span class="name muted">Übrige ${C - n}</span><span></span><span class="num">${pct(rest)}</span></div>`;
+};
+const gemCount = d3.rollup(model.gem, (v) => v.length, (g) => g.KRS);
 
 function renderDetail() {
   const el = document.getElementById("detail");
   if (!state.selected) {
-    el.innerHTML = `<p class="muted small">Zeigt die geschätzten Anteile aller Vereine in einem Landkreis.</p>`;
+    el.innerHTML = `<p class="muted small">Tippe einen Ort, eine Postleitzahl oder einen Landkreis ein, oder klicke in die Karte.</p>`;
     return;
   }
   const ki = kreisIndex.get(state.selected);
   const p = kreise[ki].properties;
-  const rows = kreisTop(ki, 8);
-  const max = rows[0].share;
-  const rest = 1 - d3.sum(rows, (r) => r.share);
-  el.innerHTML = `<div class="detail-head"><strong>${esc(p.NAME)}</strong><span class="muted small">${esc(p.BEZ)} · ${fmt(p.EWZ)} Einw.</span></div>
-    ${rows.map((r) => `<div class="bar-row"><span class="name">${esc(r.club.kurz)}</span>
-      <div><div class="bar" style="width:${(100 * r.share) / max}%;background:${r.club.farbeKarte}"></div></div>
-      <span class="num">${pct(r.share)}</span></div>`).join("")}
-    <div class="bar-row"><span class="name muted">Übrige ${C - 8}</span><span></span><span class="num">${pct(rest)}</span></div>`;
+  const kreisRow = shares.subarray(ki * C, ki * C + C);
+  const kreisBlock = (small) => `<div class="detail-head${small ? " sub" : ""}"><strong>${esc(p.NAME)}</strong><span class="muted small">${esc(p.BEZ)} · ${fmt(p.EWZ)} Einw.</span></div>${shareRows(kreisRow, small ? 5 : 8)}`;
+  if (state.place == null || gemCount.get(p.AGS) === 1) {
+    el.innerHTML = kreisBlock(false);
+    return;
+  }
+  const gm = model.gem[state.place];
+  el.innerHTML = `<div class="detail-head"><strong>${esc(gm.GEN)}</strong><span class="muted small">Gemeinde · ${fmt(gm.EWZ)} Einw.</span></div>
+    ${shareRows(model.placeShares(state.place, state.params), 8)}
+    <p class="muted small" style="margin:14px 0 0">Zum Vergleich der ganze Kreis:</p>${kreisBlock(true)}`;
 }
 
-function initKreisSelect() {
-  const sel = document.getElementById("kreis-select");
-  const opts = kreise.map((f) => f.properties).sort((a, b) => a.NAME.localeCompare(b.NAME, "de"))
-    .map((p) => `<option value="${esc(p.AGS)}">${esc(p.NAME)}${/Stadt/.test(p.BEZ) ? "" : " (" + esc(p.BEZ) + ")"}</option>`);
-  sel.insertAdjacentHTML("beforeend", opts.join(""));
-  sel.addEventListener("change", () => select(sel.value));
+// ---------- Ortssuche: Gemeinden, Landkreise, Postleitzahlen ----------
+const fold = (s) => s.toLowerCase().replace(/ä|ae/g, "a").replace(/ö|oe/g, "o").replace(/ü|ue/g, "u").replace(/ß/g, "ss")
+  .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const kreisName = (krs) => kreise[kreisIndex.get(krs)].properties.NAME;
+const searchIndex = [
+  ...model.gem.map((gm, gi) => ({ key: fold(gm.GEN), name: gm.GEN, sub: gemCount.get(gm.KRS) === 1 ? "Kreisfreie Stadt" : kreisName(gm.KRS), ewz: gm.EWZ, ags: gm.KRS, place: gi })),
+  // Kreisfreie Städte stehen schon als Gemeinde drin
+  ...kreise.map((f) => f.properties).filter((p) => gemCount.get(p.AGS) > 1)
+    // Kreise ranken wie eine Gemeinde mit einem Zehntel ihrer Einwohner, sonst verdrängen sie gleichnamige Orte
+    .map((p) => ({ key: fold(p.GEN), name: p.NAME, sub: p.BEZ, ewz: p.EWZ / 10, ags: p.AGS, place: null })),
+];
+const gemByAgs = new Map(model.gem.map((gm, gi) => [gm.AGS, gi]));
+let plzIndex = null, plzLoading = null;
+function loadPlz() {
+  plzLoading ??= fetch("data/plz.csv").then((r) => r.text()).then((txt) => {
+    plzIndex = [];
+    for (const r of d3.csvParse(txt)) {
+      const gi = gemByAgs.get(r.AGS);
+      if (gi != null) plzIndex.push({ plz: r.PLZ, gi });
+    }
+    runSearch();
+  }).catch(() => { plzLoading = null; });
+  return plzLoading;
 }
+
+const input = document.getElementById("place-search");
+const list = document.getElementById("place-results");
+let hits = [], active = -1;
+
+function findPlaces(q) {
+  if (/^\d{1,5}$/.test(q)) {
+    if (!plzIndex) { loadPlz(); return null; }
+    return plzIndex.filter((e) => e.plz.startsWith(q)).slice(0, 8).map((e) => {
+      const gm = model.gem[e.gi];
+      return { name: `${e.plz} ${gm.GEN}`, sub: kreisName(gm.KRS), ags: gm.KRS, place: e.gi };
+    });
+  }
+  const f = fold(q);
+  if (f.length < 2) return [];
+  const rank = (e) => (e.key === f ? 0 : e.key.startsWith(f) ? 1 : e.key.includes(" " + f) ? 2 : e.key.includes(f) ? 3 : 9);
+  return searchIndex.map((e) => [rank(e), e]).filter(([r]) => r < 9)
+    .sort((a, b) => a[0] - b[0] || b[1].ewz - a[1].ewz).slice(0, 8).map(([, e]) => e);
+}
+function runSearch() {
+  const q = input.value.trim();
+  const found = q ? findPlaces(q) : [];
+  hits = found ?? [];
+  active = hits.length ? 0 : -1;
+  if (found === null) list.innerHTML = `<li class="note">Lade Postleitzahlen …</li>`;
+  else if (q && !hits.length) list.innerHTML = `<li class="note">Kein Treffer</li>`;
+  else list.innerHTML = hits.map((h, i) => `<li role="option" id="opt-${i}" data-i="${i}"><span>${esc(h.name)}</span><span class="muted small">${esc(h.sub)}</span></li>`).join("");
+  const open = q.length > 0;
+  list.hidden = !open;
+  input.setAttribute("aria-expanded", String(open && hits.length > 0));
+  markActive();
+}
+function markActive() {
+  list.querySelectorAll("[role=option]").forEach((li, i) => li.setAttribute("aria-selected", String(i === active)));
+  if (active >= 0) { input.setAttribute("aria-activedescendant", `opt-${active}`); list.querySelector(`#opt-${active}`)?.scrollIntoView({ block: "nearest" }); }
+  else input.removeAttribute("aria-activedescendant");
+}
+function choose(i) {
+  const h = hits[i];
+  if (!h) return;
+  input.value = h.name;
+  closeList();
+  select(h.ags, { place: h.place, zoomTo: true });
+}
+function closeList() { list.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); }
+input.addEventListener("input", runSearch);
+input.addEventListener("focus", () => { if (input.value.trim()) runSearch(); });
+input.addEventListener("keydown", (ev) => {
+  if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+    if (list.hidden) runSearch();
+    if (!hits.length) return;
+    ev.preventDefault();
+    active = (active + (ev.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length;
+    markActive();
+  } else if (ev.key === "Enter") {
+    ev.preventDefault();
+    choose(Math.max(0, active));
+  } else if (ev.key === "Escape") {
+    if (!list.hidden) { ev.preventDefault(); closeList(); }
+  }
+});
+input.addEventListener("blur", () => setTimeout(closeList, 120));
+list.addEventListener("mousedown", (ev) => ev.preventDefault());
+list.addEventListener("click", (ev) => { const li = ev.target.closest("[role=option]"); if (li) choose(+li.dataset.i); });
 
 function renderSliders() {
   const el = d3.select("#sliders");
@@ -382,8 +502,16 @@ function renderAll() {
 darkQuery.addEventListener("change", renderAll);
 new MutationObserver(renderAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
-initKreisSelect();
 layout();
 renderSliders();
 renderAll();
 loader.hidden = true;
+// Direktlink: #ort=<Gemeinde-AGS> oder #kreis=<Kreis-AGS>
+{
+  const [, key, val] = location.hash.match(/^#(ort|kreis)=(\d+)$/) || [];
+  if (key === "ort" && gemByAgs.has(val)) {
+    const gi = gemByAgs.get(val);
+    input.value = model.gem[gi].GEN;
+    select(model.gem[gi].KRS, { place: gi, zoomTo: true });
+  } else if (key === "kreis" && kreisIndex.has(val)) select(val, { zoomTo: true });
+}
