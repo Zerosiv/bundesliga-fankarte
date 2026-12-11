@@ -1,0 +1,17 @@
+{
+  "_info": "Validierungsfälle, bestätigt 11.12.2026. regionen: AGS-Präfixe (Kreis = 5 Stellen, Regierungsbezirk = 3, Land = 2); ohne: ausgeschlossene AGS. Die Anteile werden über die Region nach Einwohnern gemittelt. typ 'dominant': erwartet[0] liegt vorn. typ 'umkaempft': alle erwarteten Vereine liegen in den Top 3 und Platz 1 hat höchstens 'max_abstand' Prozentpunkte Vorsprung.",
+  "faelle": [
+    {"nr": 1, "name": "Dortmund + östliches Ruhrgebiet", "regionen": ["05913", "05978", "05915"], "typ": "dominant", "erwartet": ["bvb"]},
+    {"nr": 2, "name": "Gelsenkirchen + Umland", "regionen": ["05513", "05562"], "typ": "dominant", "erwartet": ["schalke"]},
+    {"nr": 3, "name": "Bochum", "regionen": ["05911"], "typ": "umkaempft", "erwartet": ["bochum", "bvb", "schalke"], "max_abstand": 15},
+    {"nr": 4, "name": "Köln + Rhein-Erft", "regionen": ["05315", "05362"], "typ": "dominant", "erwartet": ["koeln"]},
+    {"nr": 5, "name": "Mönchengladbach + linker Niederrhein", "regionen": ["05116", "05166"], "typ": "dominant", "erwartet": ["gladbach"]},
+    {"nr": 6, "name": "Mittelfranken", "regionen": ["095"], "typ": "umkaempft", "erwartet": ["nuernberg", "bayern"], "max_abstand": 15},
+    {"nr": 7, "name": "Oberbayern ohne München", "regionen": ["091"], "ohne": ["09162"], "typ": "dominant", "erwartet": ["bayern"]},
+    {"nr": 8, "name": "Hessen Süd/Mitte", "regionen": ["064", "065"], "typ": "dominant", "erwartet": ["eintracht"]},
+    {"nr": 9, "name": "Saarland", "regionen": ["10"], "typ": "umkaempft", "erwartet": ["fcs", "fck", "bayern"], "max_abstand": 15},
+    {"nr": 10, "name": "Mecklenburg-Vorpommern", "regionen": ["13"], "typ": "dominant", "erwartet": ["hansa"]},
+    {"nr": 11, "name": "Sachsen", "regionen": ["14"], "typ": "umkaempft", "erwartet": ["dynamo", "leipzig"], "max_abstand": 15},
+    {"nr": 12, "name": "Hamburg", "regionen": ["02000"], "typ": "dominant", "erwartet": ["hsv", "st-pauli"], "zweiter": true}
+  ]
+}

@@ -45,9 +45,9 @@ Die Liga wird nur als Label angezeigt.
 | Stufe | Inhalt | Status |
 |---|---|---|
 | 1 | Recherche, Datenbasis, Quellen-Report | erledigt |
-| 2 | Basismodell + Karte (Dominanz, Anteile, Sättigung, Regler, Vereinsfokus, Duell) | offen |
+| 2 | Basismodell + Karte (Dominanz, Anteile, Sättigung, Regler, Vereinsfokus, Duell, Stadien) | erledigt |
 | 3 | Fanclub-Daten (Pilot), Abgleich mit den Grenzfällen, Kalibrierung | offen |
-| 4 | Ortssuche, Stadion-Marker, Feinschliff der Farben | offen |
+| 4 | Ortssuche, Feinschliff der Farben | offen |
 | 5 | Crowdsourcing (PLZ + Verein), Spam-Schutz, Impressum/Datenschutz, Launch | offen |
 
 ## Erkenntnis aus dem Rohtest (Stufe 1)
@@ -64,3 +64,32 @@ Saarland und Rostock. Zwei systematische Schwächen:
 2. **Hamburg ist zu knapp** (HSV 51 %, St. Pauli 45 %), weil die Distanz bei zwei Vereinen in
    derselben Stadt nichts unterscheidet. Das wird in der Kalibrierung über die Größengewichte
    und später über Fanclub- und Crowd-Daten behoben.
+
+## Stand nach Stufe 2
+
+**Modell** (`web/model.js`, identisch zu `pipeline/model.py`):
+
+```
+lokal(c,g)  = S_c^α / (d + d0)^β          je Gemeinde normiert
+national(c) = S_c^γ / Σ S^γ               bundesweiter Grundanteil
+anteil      = (1 − λ) · lokal + λ · national
+S_c         = Zuschauer^(1−m) · Mitglieder^m
+```
+
+Mitglieder unter 20 % des Zuschauerschnitts gelten als fehlend (RB Leipzig); dann zählt nur
+der Zuschauerschnitt.
+
+**Kalibrierung** (`pipeline/calibrate.py`): Eine Rastersuche über 3.456 Kombinationen ergab
+15, die alle 12 Grenzfälle treffen. Die Startwerte sind eine mittlere davon:
+α=1, β=1,5, d0=20 km, m=0,5, λ=0,15, γ=2. Damit führt Bayern in 109 von 400 Kreisen,
+28 von 59 Vereinen haben mindestens einen eigenen Kreis.
+Vorsicht: 12 Fälle bei 6 Parametern laden zur Überanpassung ein. Die Grenzfälle sind ein
+Plausibilitätscheck, keine Wahrheit.
+
+**Farben:** Vereine, deren Gebiete bei den Startwerten aneinandergrenzen oder deren Stadien
+weniger als 60 km auseinanderliegen, müssen sich im OKLab-Abstand um mindestens 15
+unterscheiden. Größere Vereine behalten ihre Farbe. Kleinere weichen in dieser Reihenfolge aus:
+dunklere Eigenfarbe, leicht gedrehter Farbton, Zweitfarbe, Schwarz zuletzt (verblasst zu
+Grau und sieht dann aus wie „umkämpft“).
+Bekannte Schwäche: Im Süden grenzen viele rote Vereine aneinander. VfB und FCK landen deshalb
+bei Magenta. Feinschliff in Stufe 4; Farben lassen sich in `data/pool.csv` überschreiben.

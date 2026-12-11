@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bundesliga-Fankarte</title>
+  <meta name="description" content="Welcher Verein regiert welchen Landkreis? Ein Modell der Fan-Einzugsgebiete deutscher Fußballvereine.">
+  <link rel="stylesheet" href="web/style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Bundesliga-Fankarte</h1>
+      <p class="sub">Welcher Verein regiert welchen Landkreis? <strong>Modell, keine Messung</strong>: geschätzt aus Vereinsgröße und Entfernung.</p>
+    </div>
+    <nav class="modes" role="tablist" aria-label="Ansicht">
+      <button role="tab" data-mode="dominanz" aria-selected="true">Dominanz</button>
+      <button role="tab" data-mode="fokus" aria-selected="false">Vereinsfokus</button>
+      <button role="tab" data-mode="duell" aria-selected="false">Duell</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <section class="mapwrap" aria-label="Karte">
+      <div class="mode-controls" id="mode-controls"></div>
+      <svg id="map" role="img" aria-label="Deutschlandkarte der Landkreise, eingefärbt nach Verein"></svg>
+      <div class="map-tools">
+        <label><input type="checkbox" id="toggle-stadien" checked> Stadien</label>
+        <button id="zoom-reset" type="button">Ansicht zurücksetzen</button>
+      </div>
+      <div id="tooltip" class="tooltip" hidden></div>
+    </section>
+
+    <aside class="side">
+      <section class="card" id="legend-card">
+        <h2 id="legend-title">Legende</h2>
+        <div id="legend"></div>
+      </section>
+
+      <section class="card" id="detail-card">
+        <h2>Landkreis</h2>
+        <div id="detail"><p class="muted">Klick auf einen Landkreis zeigt die Anteile aller Vereine.</p></div>
+      </section>
+
+      <section class="card">
+        <h2>Modell-Regler</h2>
+        <div id="sliders"></div>
+        <button id="reset-params" type="button" class="link">Startwerte wiederherstellen</button>
+      </section>
+
+      <section class="card">
+        <h2>Grenzfall-Check <span id="check-score" class="badge"></span></h2>
+        <p class="muted small">Bekannte Fan-Realitäten, die das Modell treffen soll.</p>
+        <ol id="checks" class="checks"></ol>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    Geodaten © GeoBasis-DE / BKG (2025), <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a> ·
+    Vereinsdaten: Wikipedia (CC BY-SA 4.0), Wikidata ·
+    Methodik &amp; Code: <a href="https://github.com/Zerosiv/bundesliga-fankarte">GitHub</a> ·
+    Hobbyprojekt ohne Verbindung zu Vereinen oder Ligen.
+  </footer>
+
+  <script src="web/vendor/d3.min.js"></script>
+  <script src="web/vendor/topojson-client.min.js"></script>
+  <script type="module" src="web/app.js"></script>
+</body>
+</html>

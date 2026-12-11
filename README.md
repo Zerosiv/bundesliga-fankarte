@@ -7,12 +7,21 @@ Welcher Verein regiert welchen Landkreis? Eine Deutschlandkarte der Fan-Einzugsg
 > welchen Verein unterstützt. Das Modell schätzt die Verteilung aus Vereinsgröße, Entfernung
 > und später Fanclub-Standorten. Die Methodik ist offen in diesem Repo.
 
-Hobbyprojekt, Stand: **Stufe 1 (Datenbasis) erledigt**. Details in [docs/konzept.md](docs/konzept.md).
+Hobbyprojekt, Stand: **Stufe 2 (Karte mit Basismodell) erledigt**. Details in [docs/konzept.md](docs/konzept.md).
+
+**Karte:** `index.html` im Repo-Root, läuft über GitHub Pages. Lokal: `python -m http.server` im Repo-Ordner, dann http://localhost:8000 öffnen.
 
 ## Struktur
 
 ```
+index.html            die Karte
+web/
+  app.js              Karte, Ansichten, Regler, Grenzfall-Check (D3)
+  model.js            Fan-Modell im Browser (identisch zu pipeline/model.py)
+  colors.js           OKLab-Farbabstände, Entzerrung ähnlicher Vereinsfarben
+  vendor/             d3, topojson-client (ISC-Lizenz)
 data/
+  grenzfaelle.json    maschinenlesbare Validierungsfälle
   pool.csv            Vereinspool (kuratiert): Liga, Aufnahmegrund, Farben
   clubs.csv           erzeugt: Koordinaten, Zuschauer, Mitglieder, Quellen
   kreise.topo.json    erzeugt: 400 Landkreise (vereinfacht) mit Einwohnern
@@ -21,6 +30,8 @@ pipeline/
   fetch_sources.py    lädt Rohdaten nach pipeline/cache/ (nicht im Repo)
   build_clubs.py      pool.csv + Cache -> clubs.csv
   build_geo.sh        BKG-Geodaten -> kreise.topo.json, gemeinden.csv
+  model.py            Referenzmodell (Python)
+  calibrate.py        Rastersuche der Startwerte gegen die Grenzfälle
 docs/
   konzept.md          Ziel, Entscheidungen, Stufenplan
   quellen.md          Quellen-Report, Lizenzen, Lücken

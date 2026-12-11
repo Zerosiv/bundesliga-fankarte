@@ -6,6 +6,8 @@
     "build:geo": "bash pipeline/build_geo.sh"
   },
   "devDependencies": {
-    "mapshaper": "^0.6.0"
+    "d3": "^7.9.2",
+    "mapshaper": "^0.6.0",
+    "topojson-client": "^3.1.0"
   }
 }

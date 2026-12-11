@@ -93,7 +93,7 @@ def main() -> None:
         mem, stand = members(t)
         out.append({
             "id": re.sub(r"[^a-z0-9]+", "-", p["kurz"].lower()
-                         .translate(str.maketrans("äöüß", "aous"))).strip("-"),
+                         .translate({ord("ä"): "ae", ord("ö"): "oe", ord("ü"): "ue", ord("ß"): "ss"})).strip("-"),
             "name": t, "kurz": p["kurz"], "liga": p["liga_2026_27"], "aufnahme": p["aufnahme"],
             "lat": round(lat, 5), "lon": round(lon, 5), "stadion": rows[0].get("venueLabel", ""),
             "kapazitaet": cap or "", "zuschauer_schnitt": a.get("schnitt", ""),
