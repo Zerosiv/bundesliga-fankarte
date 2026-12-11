@@ -89,7 +89,8 @@ Plausibilitätscheck, keine Wahrheit.
 **Farben:** Vereine, deren Gebiete bei den Startwerten aneinandergrenzen oder deren Stadien
 weniger als 60 km auseinanderliegen, müssen sich im OKLab-Abstand um mindestens 15
 unterscheiden. Größere Vereine behalten ihre Farbe. Kleinere weichen in dieser Reihenfolge aus:
-dunklere Eigenfarbe, leicht gedrehter Farbton, Zweitfarbe, Schwarz zuletzt (verblasst zu
+Zweitfarbe (falls nicht Weiß/Schwarz),
+dunklere Eigenfarbe, leicht gedrehter Farbton, Schwarz zuletzt (verblasst zu
 Grau und sieht dann aus wie „umkämpft“).
 Bekannte Schwäche: Im Süden grenzen viele rote Vereine aneinander. VfB und FCK landen deshalb
 bei Magenta. Feinschliff in Stufe 4; Farben lassen sich in `data/pool.csv` überschreiben.
