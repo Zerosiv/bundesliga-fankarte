@@ -1,0 +1,60 @@
+id,name,kurz,liga,aufnahme,lat,lon,stadion,kapazitaet,zuschauer_schnitt,zuschauer_quelle,mitglieder,mitglieder_stand,farbe1,farbe2,wikidata
+bayern,FC Bayern München,Bayern,1. Bundesliga,Liga,48.21878,11.62475,Allianz-Arena,75000,75000,Fußball-Bundesliga 2025 26,500000,21. November 2026,#DC052D,#FFFFFF,Q15789
+bvb,Borussia Dortmund,BVB,1. Bundesliga,Liga,51.4925,7.45167,Signal Iduna Park,81365,81285,Fußball-Bundesliga 2025 26,245000,13. Juli 2026,#FDE100,#000000,Q41420
+leipzig,RB Leipzig,Leipzig,1. Bundesliga,Liga,51.34583,12.34806,Red Bull Arena,47800,44164,Fußball-Bundesliga 2025 26,1100,März 2024,#DD0741,#001F47,Q702455
+vfb,VfB Stuttgart,VfB,1. Bundesliga,Liga,48.79222,9.23194,MHPArena,60058,59441,Fußball-Bundesliga 2025 26,135000,26. Juli 2026,#E32219,#FFFFFF,Q4512
+hoffenheim,TSG 1899 Hoffenheim,Hoffenheim,1. Bundesliga,Liga,49.239,8.88828,SNP Arena,30150,26679,Fußball-Bundesliga 2025 26,13000,1. Juli 2026,#1961B5,#FFFFFF,Q22707
+leverkusen,Bayer 04 Leverkusen,Leverkusen,1. Bundesliga,Liga,51.03826,7.00221,BayArena,30210,30017,Fußball-Bundesliga 2025 26,,,#E32221,#000000,Q104761
+freiburg,SC Freiburg,Freiburg,1. Bundesliga,Liga,48.02154,7.83001,Europa-Park-Stadion,34700,34118,Fußball-Bundesliga 2025 26,85000,10. Oktober 2026,#000000,#E4002B,Q106394
+eintracht,Eintracht Frankfurt,Eintracht,1. Bundesliga,Liga,50.06861,8.64528,Deutsche Bank Park,60100,59065,Fußball-Bundesliga 2025 26,160000,1. Juli 2026,#E1000F,#000000,Q38245
+augsburg,FC Augsburg,Augsburg,1. Bundesliga,Liga,48.32332,10.88593,WWK ARENA,30660,29787,Fußball-Bundesliga 2025 26,31343,5. Oktober 2026,#BA3733,#46714D,Q15755
+mainz,1. FSV Mainz 05,Mainz,1. Bundesliga,Liga,49.98417,8.22417,Mewa Arena,33305,31656,Fußball-Bundesliga 2025 26,30000,30. März 2026,#C3141E,#FFFFFF,Q105254
+union,1. FC Union Berlin,Union,1. Bundesliga,Liga,52.45722,13.56806,Stadion An der Alten Försterei,22012,21996,Fußball-Bundesliga 2025 26,71958,30. September 2026,#EB1923,#FFFFFF,Q141971
+gladbach,Borussia Mönchengladbach,Gladbach,1. Bundesliga,Liga,51.17458,6.38546,ista-Borussia-Park,54909,51097,Fußball-Bundesliga 2025 26,111250,1. Juli 2026,#00A84F,#000000,Q101959
+hsv,Hamburger SV,HSV,1. Bundesliga,Liga,53.58694,9.89861,Volksparkstadion,57000,56947,Fußball-Bundesliga 2025 26,150000,28. Mai 2026,#0A3F86,#FFFFFF,Q51974
+koln,1. FC Köln,Köln,1. Bundesliga,Liga,50.93361,6.875,RheinEnergieStadion,50000,49918,Fußball-Bundesliga 2025 26,176165,1. November 2026,#ED1C24,#FFFFFF,Q104770
+werder,Werder Bremen,Werder,1. Bundesliga,Liga,53.06639,8.8375,Weserstadion,42100,41282,Fußball-Bundesliga 2025 26,68000,1. Juli 2026,#1D9053,#FFFFFF,Q51976
+schalke,FC Schalke 04,Schalke,1. Bundesliga,Liga,51.5545,7.06759,Veltins-Arena,62271,61700,2. Fußball-Bundesliga 2025 26,220000,1. Juli 2026,#004D9D,#FFFFFF,Q32494
+elversberg,SV Elversberg,Elversberg,1. Bundesliga,Liga,49.3186,7.12167,Waldstadion Kaiserlinde,10000,9154,2. Fußball-Bundesliga 2025 26,14221,4. Juni 2026,#000000,#FFD700,Q692691
+paderborn,SC Paderborn 07,Paderborn,1. Bundesliga,Liga,51.73139,8.71083,Home-Deluxe-Arena,15000,14522,2. Fußball-Bundesliga 2025 26,11300,1. Juli 2026,#005CA9,#000000,Q160532
+hertha,Hertha BSC,Hertha,2. Bundesliga,Liga,52.51472,13.23944,Olympiastadion Berlin,74475,48291,2. Fußball-Bundesliga 2025 26,60202,14. November 2026,#005CA9,#FFFFFF,Q102720
+fck,1. FC Kaiserslautern,FCK,2. Bundesliga,Liga,49.43444,7.77583,Fritz-Walter-Stadion,49327,46176,2. Fußball-Bundesliga 2025 26,40000,15. November 2026,#C8102E,#FFFFFF,Q8466
+hannover,Hannover 96,Hannover,2. Bundesliga,Liga,52.36,9.73111,Heinz-von-Heiden-Arena,49000,42782,2. Fußball-Bundesliga 2025 26,25000,12. Juni 2026,#C30A2F,#00843D,Q33748
+nurnberg,1. FC Nürnberg,Nürnberg,2. Bundesliga,Liga,49.42624,11.12562,Max-Morlock-Stadion,50000,35168,2. Fußball-Bundesliga 2025 26,43125,1. Dezember 2026,#9E1B32,#000000,Q15786
+dynamo,Dynamo Dresden,Dynamo,2. Bundesliga,Liga,51.04028,13.74778,Rudolf-Harbig-Stadion,32249,31014,2. Fußball-Bundesliga 2025 26,39634,30. September 2026,#FFD200,#000000,Q141931
+st-pauli,FC St. Pauli,St. Pauli,2. Bundesliga,Liga,53.55444,9.96778,Millerntor-Stadion,29546,29484,Fußball-Bundesliga 2025 26,55340,1. Februar 2026,#6E4A2E,#FFFFFF,Q6463
+ksc,Karlsruher SC,KSC,2. Bundesliga,Liga,49.02,8.41306,Wildparkstadion,33180,30347,2. Fußball-Bundesliga 2025 26,21800,1. Juli 2026,#0054A6,#FFFFFF,Q105853
+arminia,Arminia Bielefeld,Arminia,2. Bundesliga,Liga,52.03139,8.51694,SchücoArena,27332,26196,2. Fußball-Bundesliga 2025 26,30883,1. Juli 2026,#004E95,#000000,Q105844
+magdeburg,1. FC Magdeburg,Magdeburg,2. Bundesliga,Liga,52.12556,11.67083,Avnet Arena,30098,25087,2. Fußball-Bundesliga 2025 26,16000,20. Januar 2026,#0057A8,#FFFFFF,Q155730
+bochum,VfL Bochum,Bochum,2. Bundesliga,Liga,51.48994,7.23649,Ruhrstadion,26000,25539,2. Fußball-Bundesliga 2025 26,34342,10. November 2026,#005CA9,#FFFFFF,Q105861
+wolfsburg,VfL Wolfsburg,Wolfsburg,2. Bundesliga,Liga,52.43194,10.80389,Volkswagen Arena,28917,25129,Fußball-Bundesliga 2025 26,,,#65B32E,#FFFFFF,Q101859
+braunschweig,Eintracht Braunschweig,Braunschweig,2. Bundesliga,Liga,52.29,10.52139,Eintracht-Stadion,23325,21085,2. Fußball-Bundesliga 2025 26,8746,1. Dezember 2026,#F7D117,#0056A2,Q154053
+darmstadt,SV Darmstadt 98,Darmstadt,2. Bundesliga,Liga,49.85778,8.67222,Stadion am Böllenfalltor,17810,17676,2. Fußball-Bundesliga 2025 26,16000,1. Juli 2026,#0067B1,#FFFFFF,Q479351
+cottbus,Energie Cottbus,Cottbus,2. Bundesliga,Liga,51.75139,14.34556,LEAG Energie Stadion,22528,12858,3. Fußball-Liga 2025 26,7421,6. Dezember 2026,#C8102E,#FFFFFF,Q107818
+osnabruck,VfL Osnabrück,Osnabrück,2. Bundesliga,Liga,52.28083,8.07111,Bremer Brücke,15741,14896,3. Fußball-Liga 2025 26,11111,11. November 2026,#5B2C83,#FFFFFF,Q160530
+heidenheim,1. FC Heidenheim,Heidenheim,2. Bundesliga,Liga,48.6685,10.1393,Voith-Arena,15000,14824,Fußball-Bundesliga 2025 26,13000,1. November 2025,#E2001A,#004A99,Q162251
+furth,SpVgg Greuther Fürth,Fürth,2. Bundesliga,Liga,49.48694,10.99917,Sportpark Ronhof,16626,12710,2. Fußball-Bundesliga 2025 26,5000,1. Juli 2026,#009A44,#FFFFFF,Q153539
+kiel,Holstein Kiel,Kiel,2. Bundesliga,Liga,54.34917,10.12361,Holstein-Stadion,11700,14185,2. Fußball-Bundesliga 2025 26,12409,1. Dezember 2026,#004B93,#FFFFFF,Q157828
+fortuna,Fortuna Düsseldorf,Fortuna,3. Liga,Tradition,51.26154,6.73308,Merkur Spiel-Arena,54600,41523,2. Fußball-Bundesliga 2025 26,36000,7. Juni 2026,#DA251D,#FFFFFF,Q151747
+hansa,Hansa Rostock,Hansa,3. Liga,Tradition,54.08495,12.09519,Ostseestadion,29000,24948,3. Fußball-Liga 2025 26,31734,Oktober 2026,#005CA9,#FFFFFF,Q142005
+alemannia,Alemannia Aachen,Alemannia,3. Liga,Tradition,50.79333,6.09722,Tivoli,32960,23098,3. Fußball-Liga 2025 26,11350,12. März 2026,#FDE100,#000000,Q153535
+msv,MSV Duisburg,MSV,3. Liga,Tradition,51.40903,6.77864,Schauinsland-Reisen-Arena,31418,22948,3. Fußball-Liga 2025 26,13791,4. Dezember 2026,#0057A8,#FFFFFF,Q154293
+rwe,Rot-Weiss Essen,RWE,3. Liga,Tradition,51.48667,6.97639,Stadion an der Hafenstraße,19962,17361,3. Fußball-Liga 2025 26,16297,1. Dezember 2026,#C8102E,#FFFFFF,Q155218
+fcs,1. FC Saarbrücken,FCS,3. Liga,Tradition,49.2475,6.98417,Ludwigsparkstadion,16003,12852,3. Fußball-Liga 2025 26,14716,15. November 2026,#0058A3,#000000,Q157463
+preusen,Preußen Münster,Preußen,3. Liga,Tradition,51.92972,7.62458,Preußenstadion,13945,10441,2. Fußball-Bundesliga 2025 26,15652,Mitte November 2026,#007A3D,#000000,Q316865
+waldhof,SV Waldhof Mannheim,Waldhof,3. Liga,Tradition,49.47944,8.5025,Carl-Benz-Stadion,24302,12040,3. Fußball-Liga 2025 26,3096,30. November 2026,#004A99,#000000,Q170134
+meppen,SV Meppen,Meppen,3. Liga,Tradition,52.7081,7.29806,Hänsch-Arena,13241,7868,Fußball-Regionalliga Nord 2025 26,2670,November 2026,#00519E,#FFFFFF,Q819400
+jahn,SSV Jahn Regensburg,Jahn,3. Liga,Tradition,48.9909,12.1069,Jahnstadion Regensburg,15210,8880,3. Fußball-Liga 2025 26,5700,Anfang 2025,#C8102E,#FFFFFF,Q265570
+fortuna-koln,SC Fortuna Köln,Fortuna Köln,3. Liga,Tradition,50.9175,6.94361,Südstadion,9544,2888,Fußball-Regionalliga West 2025 26,1200,1. Juli 2017,#C8102E,#FFFFFF,Q310608
+ingolstadt,FC Ingolstadt 04,Ingolstadt,3. Liga,Tradition,48.74556,11.485,Audi-Sportpark,15200,5063,3. Fußball-Liga 2025 26,2681,28. November 2025,#1A1A1A,#C8102E,Q170117
+1860,TSV 1860 München,1860,Regionalliga Bayern,Tradition,48.11083,11.57444,Städtisches Stadion an der Grünwalder Straße,15000,15000,3. Fußball-Liga 2025 26,30000,September 2026,#3D8FD1,#FFFFFF,Q131603
+aue,FC Erzgebirge Aue,Aue,Regionalliga Nordost,Tradition,50.5975,12.71111,Erzgebirgsstadion,15500,8437,3. Fußball-Liga 2025 26,9633,6. August 2025,#5B2C83,#FFFFFF,Q141882
+erfurt,FC Rot-Weiß Erfurt,Erfurt,Regionalliga Nordost,Tradition,50.96028,11.03722,Steigerwaldstadion,,7156,Fußball-Regionalliga Nordost 2025 26,3205,10. Januar 2026,#C8102E,#FFFFFF,Q170107
+cfc,Chemnitzer FC,CFC,Regionalliga Nordost,Tradition,50.84219,12.94567,Stadion an der Gellertstraße,,5390,Fußball-Regionalliga Nordost 2025 26,3000,13. August 2026,#6CACE4,#FFFFFF,Q161554
+jena,FC Carl Zeiss Jena,Jena,Regionalliga Nordost,Tradition,50.91583,11.58278,Ernst-Abbe-Sportfeld,,7645,Fußball-Regionalliga Nordost 2025 26,5784,9. Juni 2026,#003A79,#FDE100,Q155186
+ofc,Kickers Offenbach,OFC,Regionalliga Südwest,Tradition,50.09444,8.79861,Sparda-Bank-Hessen-Stadion,,6049,Fußball-Regionalliga Südwest 2025 26,3500,Februar 2026,#C8102E,#FFFFFF,Q159936
+hfc,Hallescher FC,HFC,Regionalliga Nordost,Tradition,51.46528,11.96194,Leuna-Chemie-Stadion,,7267,Fußball-Regionalliga Nordost 2025 26,4000,25. Juni 2026,#C8102E,#FFFFFF,Q316855
+ulm,SSV Ulm 1846,Ulm,Regionalliga Südwest,Tradition,48.40459,10.00957,Donaustadion,17400,10068,3. Fußball-Liga 2025 26,4535,Anfang September 2026,#000000,#FFFFFF,Q14551982
+lok,1. FC Lokomotive Leipzig,Lok,Regionalliga Nordost,Tradition,51.3029,12.4192,Bruno-Plache-Stadion,,6383,Fußball-Regionalliga Nordost 2025 26,3427,1. Februar 2026,#0051A2,#FFD100,Q162317
+kickers,Stuttgarter Kickers,Kickers,Regionalliga Südwest,Tradition,48.75394,9.18842,Waldau-Stadion,,4020,Fußball-Regionalliga Südwest 2025 26,3430,1. Januar 2026,#0057A8,#FFFFFF,Q170105
+zwickau,FSV Zwickau,Zwickau,Regionalliga Nordost,Tradition,50.72854,12.51933,Stadion Zwickau,,5396,Fußball-Regionalliga Nordost 2025 26,3194,31. Mai 2026,#C8102E,#FFFFFF,Q316896

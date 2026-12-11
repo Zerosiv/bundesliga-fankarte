@@ -1,0 +1,11 @@
+{
+  "name": "bundesliga-fankarte",
+  "private": true,
+  "description": "Fan-Einzugsgebiete der deutschen Fußballvereine",
+  "scripts": {
+    "build:geo": "bash pipeline/build_geo.sh"
+  },
+  "devDependencies": {
+    "mapshaper": "^0.6.0"
+  }
+}
