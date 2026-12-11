@@ -1,5 +1,5 @@
 import { DEFAULTS, FanModel, haversine } from "./model.js";
-import { assignColors, mix } from "./colors.js";
+import { assignColors, hexToOklab, mix } from "./colors.js";
 
 // ---------- Helfer ----------
 const pct = (v, d = 1) => (100 * v).toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
@@ -9,8 +9,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", 
 
 // Neutraltöne der Karte je Farbschema (CSS-Variablen mit light-dark() sind in JS nicht auflösbar)
 const THEMES = {
-  light: { neutral: "#ecebe6", light: "#f3f2ee", ramp: "#555555" },
-  dark: { neutral: "#2b2c29", light: "#232421", ramp: "#c9c8c2" },
+  light: { light: "#f3f2ee" },
+  dark: { light: "#232421" },
 };
 const darkQuery = matchMedia("(prefers-color-scheme: dark)");
 const theme = () => {
@@ -126,8 +126,10 @@ model.size(DEFAULTS.m).forEach((s, i) => (clubs[i].groesse = s));
 const svg = d3.select("#map");
 const g = svg.append("g");
 const gKreise = g.append("g");
+const gRegion = g.append("path").attr("class", "region");
 const gLand = g.append("g");
 const gStadien = g.append("g");
+const gBadges = g.append("g").attr("class", "badges");
 const gPin = g.append("g").attr("class", "pin").style("display", "none");
 const projection = d3.geoMercator();
 const path = d3.geoPath(projection);
@@ -139,13 +141,73 @@ const placeStadien = () => {
     const pg = model.gem[state.place];
     gPin.attr("transform", `translate(${projection([pg.lon, pg.lat])}) scale(${1 / zoomK})`);
   }
+  placeBadges();
 };
 function layout() {
   const { width, height } = svg.node().getBoundingClientRect();
   projection.fitExtent([[12, 12], [width - 12, height - 12]], { type: "FeatureCollection", features: kreise });
   gKreise.selectAll("path").attr("d", path);
   gLand.selectAll("path").attr("d", path);
+  gRegion.attr("d", path);
+  kreisCen = kreise.map((f) => path.centroid(f));
+  kreisArea = kreise.map((f) => path.area(f));
+  regions.forEach((r) => { r.area = d3.sum(r.kreise, (k) => kreisArea[k]); r.xy = kreisCen[r.anchor]; });
   placeStadien();
+}
+
+// ---------- Vereinsgebiete (Ansicht Dominanz) ----------
+// Benachbarte Kreise mit demselben führenden Verein bilden ein Gebiet: eine Umrandung und ein Abzeichen
+// mit dem Kurznamen. Das Abzeichen sitzt im Kreis, der der Mitte des Gebiets am nächsten liegt.
+const geoms = topo.objects.kreise.geometries;
+const geomIndex = new Map(geoms.map((gm, i) => [gm, i]));
+const kreisNbrs = topojson.neighbors(geoms);
+let regions = [], kreisCen = [], kreisArea = [];
+const BADGE_H = 20, MIN_AREA = 800; // Abzeichen erst, wenn das Gebiet auf dem Bildschirm groß genug ist
+const textOn = (hex) => (hexToOklab(hex)[0] > 0.68 ? "#141414" : "#ffffff");
+
+function buildRegions() {
+  const dom = kreisIds.map((_, k) => d3.maxIndex(shares.subarray(k * C, k * C + C)));
+  gRegion.datum(topojson.mesh(topo, topo.objects.kreise, (a, b) => a === b || dom[geomIndex.get(a)] !== dom[geomIndex.get(b)]))
+    .attr("d", path);
+  const seen = new Uint8Array(kreise.length);
+  regions = [];
+  for (let s = 0; s < kreise.length; s++) {
+    if (seen[s]) continue;
+    const c = dom[s], comp = [], queue = [s];
+    seen[s] = 1;
+    while (queue.length) {
+      const k = queue.pop();
+      comp.push(k);
+      for (const n of kreisNbrs[k]) if (!seen[n] && dom[n] === c) { seen[n] = 1; queue.push(n); }
+    }
+    // Flächengewichtete Mitte der Kreismittelpunkte, dann der nächstgelegene Kreis (bleibt sicher im Gebiet)
+    const cen = comp.map((k) => [kreisCen[k], kreisArea[k]]);
+    const A = d3.sum(cen, (d) => d[1]) || 1;
+    const mx = d3.sum(cen, (d) => d[0][0] * d[1]) / A, my = d3.sum(cen, (d) => d[0][1] * d[1]) / A;
+    const anchor = comp[d3.minIndex(cen, (d) => (d[0][0] - mx) ** 2 + (d[0][1] - my) ** 2)];
+    regions.push({ club: clubs[c], kreise: comp, anchor, area: d3.sum(comp, (k) => kreisArea[k]), xy: kreisCen[anchor] });
+  }
+  regions.sort((a, b) => b.area - a.area);
+  const b = gBadges.selectAll("g").data(regions).join((enter) => {
+    const e = enter.append("g");
+    e.append("rect").attr("rx", 5).attr("height", BADGE_H).attr("y", -BADGE_H / 2);
+    e.append("text").attr("dy", "0.35em").attr("text-anchor", "middle");
+    return e;
+  });
+  b.select("text").text((r) => r.club.kurz).attr("fill", (r) => textOn(r.club.farbeKarte));
+  b.select("rect").attr("fill", (r) => r.club.farbeKarte).attr("width", (r) => (r.w = 12 + 7.2 * r.club.kurz.length)).attr("x", (r) => -r.w / 2);
+  placeBadges();
+}
+function placeBadges() {
+  if (state.mode !== "dominanz") return;
+  // Größte Gebiete zuerst; ein Abzeichen, das ein schon gesetztes überdecken würde, bleibt weg
+  const boxes = [];
+  gBadges.selectAll("g").each(function (r) {
+    const x = r.xy[0] * zoomK, y = r.xy[1] * zoomK, w = r.w + 6, h = BADGE_H + 4;
+    const show = r.area * zoomK * zoomK >= MIN_AREA && !boxes.some((o) => Math.abs(o.x - x) < (o.w + w) / 2 && Math.abs(o.y - y) < (o.h + h) / 2);
+    if (show) boxes.push({ x, y, w, h });
+    d3.select(this).attr("display", show ? null : "none").attr("transform", `translate(${r.xy}) scale(${1 / zoomK})`);
+  });
 }
 
 gKreise.selectAll("path").data(kreise).join("path")
@@ -212,12 +274,8 @@ function kreisTop(ki, n = 3) {
 let focusMax = 1;
 function fillFor(ki, T) {
   const row = shares.subarray(ki * C, ki * C + C);
-  if (state.mode === "dominanz") {
-    const [a, b] = kreisTop(ki, 2);
-    // Vorsprung von 20 Prozentpunkten oder mehr = volle Farbe
-    const t = Math.min(1, (a.share - b.share) / 0.2);
-    return mix(T.neutral, a.club.farbeKarte, 0.3 + 0.7 * t);
-  }
+  // Dominanz: flache Vereinsfarbe, ohne Abstufung
+  if (state.mode === "dominanz") return kreisTop(ki, 1)[0].club.farbeKarte;
   if (state.mode === "fokus") {
     const v = row[clubIdx.get(state.focus)] / focusMax;
     return mix(T.light, clubs[clubIdx.get(state.focus)].farbeKarte, Math.pow(v, 0.8));
@@ -238,6 +296,9 @@ function renderMap() {
   }
   const T = theme();
   gKreise.selectAll("path").attr("fill", (f, i) => fillFor(i, T));
+  const dominanz = state.mode === "dominanz";
+  svg.classed("dominanz", dominanz);
+  if (dominanz) buildRegions();
   renderSelection();
 }
 function renderSelection() {
@@ -295,7 +356,7 @@ function clubOptions(sel) {
 function renderModeControls() {
   const el = d3.select("#mode-controls");
   if (state.mode === "dominanz") {
-    el.html(`<span class="muted">Jeder Landkreis in der Farbe des Vereins mit den meisten Fans. Klick zeigt alle Anteile.</span>`);
+    el.html(`<span class="muted">Gebiete der Vereine mit den meisten Fans. Hineinzoomen zeigt auch kleine Gebiete.</span>`);
   } else if (state.mode === "fokus") {
     el.html(`<label for="sel-focus">Verein</label> <select id="sel-focus">${clubOptions(state.focus)}</select>
       <span class="muted">Anteil dieses Vereins in jedem Landkreis</span>`);
@@ -314,9 +375,7 @@ function renderLegend(list) {
   const T = theme();
   if (state.mode === "dominanz") {
     d3.select("#legend-title").text("Vereine nach Landkreisen");
-    el.html(`<div class="ramp" style="background:linear-gradient(90deg, ${mix(T.neutral, T.ramp, 0.3)}, ${T.ramp})"></div>
-      <div class="ramp-labels"><span>knapp vorn</span><span>20 Punkte Vorsprung</span></div>
-      <p class="muted small">Klick auf einen Verein zeigt sein ganzes Einzugsgebiet.</p>
+    el.html(`<p class="muted small">Jede Fläche gehört dem Verein mit den meisten geschätzten Fans. Wie knapp es ist, zeigt ein Klick auf den Kreis. Klick auf einen Verein zeigt sein ganzes Einzugsgebiet.</p>
       <div class="legend-list">${list.map(([c, n]) => `<button type="button" class="row" data-id="${esc(c.id)}"><span class="sw" style="background:${c.farbeKarte}"></span><span>${esc(c.name)}</span><span class="num">${n}</span></button>`).join("")}</div>`);
     el.selectAll("button.row").on("click", function () { state.focus = this.dataset.id; setMode("fokus"); });
   } else if (state.mode === "fokus") {

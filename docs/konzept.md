@@ -124,3 +124,14 @@ ausgeschrieben werden („Muenchen“). Direktlinks: `#ort=<Gemeindeschlüssel>`
   selbst gehostet in `web/fonts/` (Fontsource, OFL).
 - **Rechtliches:** `impressum.html` und `datenschutz.html` sind Vorlagen mit gelb markierten Lücken.
   Keine Rechtsberatung.
+
+## Dominanz-Ansicht vereinfacht (nach Stufe 5)
+
+Benedikt fand die abgestuften Farben verwirrend: Knappe Kreise waren abgeblasst und ergaben Mischtöne.
+Neu ist jede Fläche in der flachen Vereinsfarbe gefärbt. Benachbarte Kreise desselben Vereins bilden
+ein Gebiet mit kräftiger Umrandung. Die Kreisgrenzen darin sind nur noch angedeutet, die Ländergrenzen
+ausgeblendet. Jedes Gebiet trägt ein Abzeichen mit dem Kurznamen in Vereinsfarbe, gesetzt in den
+Kreis, der der Mitte des Gebiets am nächsten liegt. Kleine Gebiete und überlappende Abzeichen
+erscheinen erst beim Hineinzoomen; größere Gebiete haben Vorrang. Echte Vereinslogos werden bewusst
+nicht verwendet (Markenrecht). Wie knapp ein Kreis ist, zeigen Tooltip und Detailansicht. Vereinsfokus
+und Duell behalten ihre Farbverläufe.

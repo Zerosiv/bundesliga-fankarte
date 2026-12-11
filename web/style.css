@@ -66,6 +66,14 @@ select { min-height: 44px; padding: 0 10px; border: 1px solid var(--line); borde
 .kreis:hover { stroke: var(--ink); stroke-width: 1.2; }
 .kreis.selected { stroke: var(--ink); stroke-width: 2.2; }
 .land { fill: none; stroke: var(--card); stroke-width: 1.6; vector-effect: non-scaling-stroke; pointer-events: none; }
+.region { fill: none; stroke: var(--card); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+#map:not(.dominanz) .region, #map:not(.dominanz) .badges { display: none; }
+#map.dominanz .land { display: none; }
+#map.dominanz .kreis { stroke-opacity: 0.18; }
+#map.dominanz .kreis:hover, #map.dominanz .kreis.selected { stroke-opacity: 1; }
+.badges { pointer-events: none; }
+.badges rect { stroke: var(--card); stroke-width: 1.5; filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.25)); }
+.badges text { font: 600 14px/1 var(--display); letter-spacing: 0.01em; }
 .stadion { fill: var(--ink); stroke: var(--card); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .stadion-hit { fill: transparent; cursor: pointer; }
 .map-tools { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 4px 14px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); background: color-mix(in srgb, var(--card) 88%, transparent); padding: 2px 10px; border-radius: 8px; }
