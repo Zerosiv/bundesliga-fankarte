@@ -28,6 +28,8 @@ data/
   gemeinden.csv       erzeugt: 10.949 Gemeinden als Punkte mit Einwohnern
 pipeline/
   fetch_sources.py    lädt Rohdaten nach pipeline/cache/ (nicht im Repo)
+  fanclubs_bvb.py     BVB-Fanclubs je Gemeinde -> data/fanclubs/bvb.csv
+  validate_fanclubs.py  Abgleich Fanclubs vs. Modell (Stufe-3-Pilot)
   build_clubs.py      pool.csv + Cache -> clubs.csv
   build_geo.sh        BKG-Geodaten -> kreise.topo.json, gemeinden.csv
   model.py            Referenzmodell (Python)

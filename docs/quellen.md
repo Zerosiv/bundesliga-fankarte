@@ -46,7 +46,7 @@ noch 51 Vereine, dann fehlen allerdings Offenbach, Halle und Lok Leipzig.
 
 | Quelle | Befund |
 |---|---|
-| Fanclub-Standorte | Viele Vereine haben eine Fanclub-Suche (z. B. bvb.de). Eine zentrale Liste gibt es nicht. Die Fanclub-Anzahl schwankt stark: laut einer Zählung von 2023 hat Bayern rund 4.500, RB Leipzig 65 und Augsburg 57. Nutzbar wären die Daten nur durch Einsammeln Verein für Verein, und jede Vereinsseite muss einzeln im Netzwerk freigegeben werden. Das kommt in Stufe 3, zuerst als Pilot mit 3 bis 5 Vereinen. |
+| Fanclub-Standorte | Eine zentrale Liste gibt es nicht. Im Stufe-3-Pilot ist nur der BVB (placetobvb.bvb.de) ortsgenau nutzbar; Schalke (sfcv.de) nur nach Bezirken. Bayern blockt, Nürnberg sperrt KI-Crawler per robots.txt. Details: [fanclubs.md](fanclubs.md). |
 | Social-Media-Fankarten | Es gibt keine öffentliche Karte nach Landkreisen. Bei Facebook gibt es nur Gesamtzahlen der Follower. |
 | Umfragen nach Bundesland | Statista hat Fans nach Bundesland (Erhebung 2025), aber hinter einer Paywall. Das wäre die beste Prüfung auf Landesebene, falls der Zugang beschafft werden kann. |
 | Vorbild Crowdsourcing | Blick (Schweiz) hat eine Karte aus über 20.000 Leserangaben (Wohnort + Lieblingsklub) erstellt. Das bestätigt den Ansatz für Stufe 5. |
@@ -64,11 +64,13 @@ Links:
 - Geodaten: © GeoBasis-DE / BKG (2025), [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0). Namensnennung auf der Karte ist Pflicht.
 - Wikipedia: Zahlen stammen aus Artikeln unter CC BY-SA 4.0. Die Quelle wird genannt.
 - Wikidata: CC0.
+- Fanclubs: Aus der öffentlichen BVB-Fanclub-Karte werden nur Anzahlen je Gemeinde abgeleitet, ohne Namen oder Kontakte.
 - Vereinslogos werden bewusst nicht verwendet (Markenrecht), nur Namen und Farben.
 
 ## Netzwerk
 
 Die Cloud-Umgebung `bundesliga-fankarte` hat diese Hosts zusätzlich freigegeben:
 `de.wikipedia.org`, `en.wikipedia.org`, `query.wikidata.org`, `www.wikidata.org`,
-`daten.gdz.bkg.bund.de`. Wikipedia und Wikidata drosseln stark; die Skripte warten deshalb
+`daten.gdz.bkg.bund.de`, für den Fanclub-Pilot außerdem die Vereinsseiten (`www.bvb.de`, `placetobvb.bvb.de`,
+`sfcv.de`, `fans.eintracht.de` u. a.). Wikipedia und Wikidata drosseln stark; die Skripte warten deshalb
 und versuchen es erneut.

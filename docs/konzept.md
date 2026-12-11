@@ -46,7 +46,7 @@ Die Liga wird nur als Label angezeigt.
 |---|---|---|
 | 1 | Recherche, Datenbasis, Quellen-Report | erledigt |
 | 2 | Basismodell + Karte (Dominanz, Anteile, Sättigung, Regler, Vereinsfokus, Duell, Stadien) | erledigt |
-| 3 | Fanclub-Daten (Pilot), Abgleich mit den Grenzfällen, Kalibrierung | offen |
+| 3 | Fanclub-Daten (Pilot), Abgleich mit den Grenzfällen, Kalibrierung | Pilot: BVB ausgewertet, siehe [fanclubs.md](fanclubs.md) |
 | 4 | Ortssuche, Feinschliff der Farben | offen |
 | 5 | Crowdsourcing (PLZ + Verein), Spam-Schutz, Impressum/Datenschutz, Launch | offen |
 
