@@ -4,62 +4,79 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bundesliga-Fankarte</title>
-  <meta name="description" content="Welcher Verein regiert welchen Landkreis? Ein Modell der Fan-Einzugsgebiete deutscher Fußballvereine.">
+  <meta name="description" content="Welcher Verein regiert welchen Landkreis? Ein Modell der Fan-Einzugsgebiete von 59 deutschen Fußballvereinen.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="web/style.css">
 </head>
 <body>
-  <header class="top">
-    <div>
-      <h1>Bundesliga-Fankarte</h1>
-      <p class="sub">Welcher Verein regiert welchen Landkreis? <strong>Modell, keine Messung</strong>: geschätzt aus Vereinsgröße und Entfernung.</p>
+  <header class="band">
+    <div class="wrap head">
+      <div class="head-text">
+        <p class="kicker">Bundesliga-Fankarte · Modell, keine Messung</p>
+        <h1 id="headline">Welcher Verein regiert welchen Landkreis?</h1>
+        <ul class="figures" id="figures" aria-live="polite"></ul>
+      </div>
     </div>
-    <nav class="modes" role="tablist" aria-label="Ansicht">
-      <button role="tab" data-mode="dominanz" aria-selected="true">Dominanz</button>
-      <button role="tab" data-mode="fokus" aria-selected="false">Vereinsfokus</button>
-      <button role="tab" data-mode="duell" aria-selected="false">Duell</button>
-    </nav>
   </header>
 
-  <main class="layout">
-    <section class="mapwrap" aria-label="Karte">
-      <div class="mode-controls" id="mode-controls"></div>
-      <svg id="map" role="img" aria-label="Deutschlandkarte der Landkreise, eingefärbt nach Verein"></svg>
-      <div class="map-tools">
-        <label><input type="checkbox" id="toggle-stadien" checked> Stadien</label>
-        <button id="zoom-reset" type="button">Ansicht zurücksetzen</button>
+  <main class="wrap layout">
+    <section class="mapcard" aria-label="Karte">
+      <div class="mapbar">
+        <nav class="modes" role="tablist" aria-label="Ansicht">
+          <button role="tab" id="tab-dominanz" data-mode="dominanz" aria-selected="true">Dominanz</button>
+          <button role="tab" id="tab-fokus" data-mode="fokus" aria-selected="false">Vereinsfokus</button>
+          <button role="tab" id="tab-duell" data-mode="duell" aria-selected="false">Duell</button>
+        </nav>
+        <div class="mode-controls" id="mode-controls"></div>
       </div>
-      <div id="tooltip" class="tooltip" hidden></div>
+      <div class="mapbody">
+        <div class="mapbox">
+          <svg id="map" role="img" aria-label="Deutschlandkarte der 400 Landkreise, eingefärbt nach Verein"></svg>
+          <div class="loader" id="loader" role="status">Lade Karte …</div>
+          <div class="map-tools">
+            <label><input type="checkbox" id="toggle-stadien" checked> Stadien</label>
+            <button id="zoom-reset" type="button">Ansicht zurücksetzen</button>
+          </div>
+          <div id="tooltip" class="tooltip" hidden></div>
+        </div>
+        <aside class="legend" aria-labelledby="legend-title">
+          <h2 id="legend-title">Legende</h2>
+          <div id="legend"></div>
+        </aside>
+      </div>
     </section>
 
     <aside class="side">
-      <section class="card" id="legend-card">
-        <h2 id="legend-title">Legende</h2>
-        <div id="legend"></div>
+      <section class="card" id="detail-card" aria-labelledby="detail-title">
+        <h2 id="detail-title">Landkreis</h2>
+        <label class="field" for="kreis-select">
+          <span class="sr-only">Landkreis auswählen</span>
+          <select id="kreis-select"><option value="">Landkreis wählen …</option></select>
+        </label>
+        <div id="detail"></div>
       </section>
 
-      <section class="card" id="detail-card">
-        <h2>Landkreis</h2>
-        <div id="detail"><p class="muted">Klick auf einen Landkreis zeigt die Anteile aller Vereine.</p></div>
-      </section>
-
-      <section class="card">
-        <h2>Modell-Regler</h2>
+      <section class="card" aria-labelledby="slider-title">
+        <h2 id="slider-title">Modell-Regler</h2>
         <div id="sliders"></div>
         <button id="reset-params" type="button" class="link">Startwerte wiederherstellen</button>
       </section>
 
-      <section class="card">
-        <h2>Grenzfall-Check <span id="check-score" class="badge"></span></h2>
+      <section class="card" aria-labelledby="check-title">
+        <h2 id="check-title">Grenzfall-Check <span id="check-score" class="badge"></span></h2>
         <p class="muted small">Bekannte Fan-Realitäten, die das Modell treffen soll.</p>
         <ol id="checks" class="checks"></ol>
       </section>
     </aside>
   </main>
 
-  <footer class="foot">
+  <footer class="wrap foot">
     Geodaten © GeoBasis-DE / BKG (2025), <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a> ·
     Vereinsdaten: Wikipedia (CC BY-SA 4.0), Wikidata ·
-    Methodik &amp; Code: <a href="https://github.com/Zerosiv/bundesliga-fankarte">GitHub</a> ·
+    Methodik und Code auf <a href="https://github.com/Zerosiv/bundesliga-fankarte">GitHub</a> ·
     Hobbyprojekt ohne Verbindung zu Vereinen oder Ligen.
   </footer>
 
