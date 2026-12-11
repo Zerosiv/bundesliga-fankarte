@@ -4,12 +4,12 @@ Welcher Verein regiert welchen Landkreis? Eine Deutschlandkarte der Fan-Einzugsg
 59 deutschen Fußballvereinen: 1. und 2. Bundesliga sowie Traditionsvereine aus den unteren Ligen.
 
 > Die Karte ist ein **Modell**, keine Messung: Es gibt keine öffentlichen Daten dazu, wer wo
-> welchen Verein unterstützt. Das Modell schätzt die Verteilung aus Vereinsgröße, Entfernung
-> und später Fanclub-Standorten. Die Methodik ist offen in diesem Repo.
+> welchen Verein unterstützt. Das Modell schätzt die Verteilung aus Vereinsgröße und Entfernung;
+> eine eigene Umfrage (PLZ + Verein) korrigiert es, sobald Stimmen da sind. Die Methodik ist offen in diesem Repo.
 
-Hobbyprojekt, Stand: **Stufe 2 (Karte mit Basismodell) erledigt**. Details in [docs/konzept.md](docs/konzept.md).
+Hobbyprojekt, Stand: **Stufe 5 (Umfrage) gebaut, Deploy auf den eigenen Server offen**. Details in [docs/konzept.md](docs/konzept.md).
 
-**Karte:** `index.html` im Repo-Root, läuft über GitHub Pages. Lokal: `python -m http.server` im Repo-Ordner, dann http://localhost:8000 öffnen.
+**Karte:** `index.html` im Repo-Root. Lokal mit Umfrage: `python server/app.py --static .`, dann http://127.0.0.1:8787 öffnen. Ohne Umfrage-Dienst (z. B. GitHub Pages) läuft die Karte als reines Modell. Server-Betrieb: [docs/betrieb.md](docs/betrieb.md).
 
 ## Struktur
 
@@ -19,6 +19,7 @@ web/
   app.js              Karte, Ansichten, Regler, Grenzfall-Check (D3)
   model.js            Fan-Modell im Browser (identisch zu pipeline/model.py)
   colors.js           OKLab-Farbabstände, Entzerrung ähnlicher Vereinsfarben
+  fonts/              selbst gehostete Schriften (Fontsource, OFL)
   vendor/             d3, topojson-client (ISC-Lizenz)
 data/
   grenzfaelle.json    maschinenlesbare Validierungsfälle
@@ -37,11 +38,17 @@ pipeline/
   build_plz.py        GeoNames-PLZ -> plz.csv
   model.py            Referenzmodell (Python)
   calibrate.py        Rastersuche der Startwerte gegen die Grenzfälle
+server/
+  app.py              Umfrage-Dienst (nur Standardbibliothek), optional mit Webseite
+  admin.py            Moderation, Löschen von Spam, Sicherung
+  Dockerfile          Container für den eigenen Server
+deploy/               Auto-Update per git pull (systemd), Caddy-Beispiel
 docs/
   konzept.md          Ziel, Entscheidungen, Stufenplan
   quellen.md          Quellen-Report, Lizenzen, Lücken
   grenzfaelle.md      Validierungsfälle für das Modell
   fanclubs.md         Fanclub-Pilot (Stufe 3)
+  betrieb.md          Server, Tailscale, Moderation, Launch-Checkliste
 ```
 
 ## Daten neu bauen

@@ -24,10 +24,12 @@ const SLIDERS = [
   { key: "alpha", label: "Gewicht der Vereinsgröße", min: 0, max: 3, step: 0.1, help: "Wie stark große Vereine kleine verdrängen." },
   { key: "m", label: "Mitglieder statt Zuschauer", min: 0, max: 1, step: 0.05, help: "0 = Größe nur aus dem Zuschauerschnitt, 1 = nur aus den Mitgliedern." },
   { key: "lam", label: "Bundesweiter Grundanteil", min: 0, max: 0.5, step: 0.01, help: "Anteil der Fans, die unabhängig vom Wohnort einen Verein wählen." },
+  { key: "n0", label: "Gewicht des Modells gegen die Umfrage", min: 0, max: 300, step: 10, umfrage: true, help: "Das Modell zählt in jedem Kreis wie so viele Stimmen. 0 = nur die Umfrage, wo es Stimmen gibt." },
   { key: "gamma", label: "Konzentration des Grundanteils", min: 0.5, max: 4, step: 0.1, help: "Hoch = der Grundanteil geht fast nur an die größten Vereine." },
 ];
 
-const state = { mode: "dominanz", params: { ...DEFAULTS }, selected: null, place: null, focus: "bayern", duelA: "bvb", duelB: "schalke" };
+const START = { ...DEFAULTS, n0: 50 };
+const state = { mode: "dominanz", params: { ...START }, selected: null, place: null, focus: "bayern", duelA: "bvb", duelB: "schalke" };
 
 // ---------- Laden mit sichtbarem Fortschritt ----------
 const loader = document.getElementById("loader");
@@ -86,8 +88,24 @@ const kreisIndex = new Map(kreisIds.map((k, i) => [k, i]));
   });
 }
 const model = new FanModel(clubs, gemRaw, kreisIds);
-let shares = model.run(state.params);
 const C = clubs.length;
+// Umfrage (Stufe 5): Stimmen je Kreis und Verein. Fehlt der Dienst (statisches Hosting), bleibt votes null.
+const API = "api/";
+let votes = null; // { counts: Float64Array K×C, n: Float64Array K, total }
+function compute() {
+  const s = model.run(state.params);
+  if (!votes) return s;
+  // Je Kreis: Modell als Startwert mit dem Gewicht von n0 Stimmen, jede echte Stimme verschiebt ihn.
+  // "Anderer Verein" zählt in n mit, gehört aber keinem der 59: deren Anteile sinken dann gemeinsam.
+  const n0 = state.params.n0;
+  for (let k = 0; k < kreisIds.length; k++) {
+    const n = votes.n[k];
+    if (!n || n0 + n === 0) continue;
+    for (let c = 0; c < C; c++) s[k * C + c] = (n0 * s[k * C + c] + votes.counts[k * C + c]) / (n0 + n);
+  }
+  return s;
+}
+let shares = compute();
 
 // Farben einmalig zuordnen: Nachbarn sind Vereine, deren Gebiete bei den Startwerten
 // aneinandergrenzen oder deren Stadien nah beieinander liegen. Unabhängig von den Reglern,
@@ -264,6 +282,7 @@ function renderHead(list, checks) {
     `<li><b>${list.length}</b>von ${C} Vereinen mit eigenem Gebiet</li>`,
     `<li><b>${second[1]}</b>Kreise für Platz 2: ${esc(second[0].kurz)}</li>`,
     `<li><b>${checks.filter((r) => r.ok).length}/${checks.length}</b>Grenzfälle getroffen</li>`,
+    votes?.total ? `<li><b>${fmt(votes.total)}</b>Stimmen in der Umfrage</li>` : "",
   ].join("");
 }
 
@@ -343,15 +362,24 @@ function renderDetail() {
   const ki = kreisIndex.get(state.selected);
   const p = kreise[ki].properties;
   const kreisRow = shares.subarray(ki * C, ki * C + C);
-  const kreisBlock = (small) => `<div class="detail-head${small ? " sub" : ""}"><strong>${esc(p.NAME)}</strong><span class="muted small">${esc(p.BEZ)} · ${fmt(p.EWZ)} Einw.</span></div>${shareRows(kreisRow, small ? 5 : 8)}`;
+  const nv = votes ? votes.n[ki] : 0;
+  const voteNote = votes ? `<p class="muted small vote-note">${nv ? `Umfrage: ${fmt(nv)} ${nv === 1 ? "Stimme" : "Stimmen"} aus diesem Kreis, eingerechnet.` : "Aus diesem Kreis gibt es noch keine Stimmen."}</p>` : "";
+  const kreisBlock = (small) => `<div class="detail-head${small ? " sub" : ""}"><strong>${esc(p.NAME)}</strong><span class="muted small">${esc(p.BEZ)} · ${fmt(p.EWZ)} Einw.</span></div>${shareRows(kreisRow, small ? 5 : 8)}${voteNote}`;
   if (state.place == null || gemCount.get(p.AGS) === 1) {
     el.innerHTML = kreisBlock(false);
     return;
   }
   const gm = model.gem[state.place];
   el.innerHTML = `<div class="detail-head"><strong>${esc(gm.GEN)}</strong><span class="muted small">Gemeinde · ${fmt(gm.EWZ)} Einw.</span></div>
-    ${shareRows(model.placeShares(state.place, state.params), 8)}
+    ${shareRows(blendPlace(model.placeShares(state.place, state.params), ki), 8)}
     <p class="muted small" style="margin:14px 0 0">Zum Vergleich der ganze Kreis:</p>${kreisBlock(true)}`;
+}
+
+// Gemeinde-Anteile bekommen die Stimmen ihres Kreises genauso eingerechnet wie der Kreis selbst
+function blendPlace(row, ki) {
+  const n = votes ? votes.n[ki] : 0, n0 = state.params.n0;
+  if (!n) return row;
+  return row.map((v, c) => (n0 * v + votes.counts[ki * C + c]) / (n0 + n));
 }
 
 // ---------- Ortssuche: Gemeinden, Landkreise, Postleitzahlen ----------
@@ -445,7 +473,7 @@ list.addEventListener("click", (ev) => { const li = ev.target.closest("[role=opt
 
 function renderSliders() {
   const el = d3.select("#sliders");
-  el.selectAll(".slider").data(SLIDERS).join((enter) => {
+  el.selectAll(".slider").data(SLIDERS.filter((d) => !d.umfrage || votes), (d) => d.key).join((enter) => {
     const s = enter.append("div").attr("class", "slider");
     const l = s.append("label").attr("for", (d) => `p-${d.key}`);
     l.append("span").text((d) => d.label);
@@ -478,7 +506,7 @@ function schedule() {
   renderSliders();
   if (pending) return;
   pending = true;
-  requestAnimationFrame(() => { pending = false; shares = model.run(state.params); renderAll(); });
+  requestAnimationFrame(() => { pending = false; shares = compute(); renderAll(); });
 }
 
 function setMode(mode) {
@@ -487,7 +515,7 @@ function setMode(mode) {
   renderAll();
 }
 d3.selectAll(".modes button").on("click", function () { setMode(this.dataset.mode); });
-d3.select("#reset-params").on("click", () => { state.params = { ...DEFAULTS }; schedule(); });
+d3.select("#reset-params").on("click", () => { state.params = { ...START }; schedule(); });
 
 function renderAll() {
   const list = dominanceCounts();
@@ -502,10 +530,101 @@ function renderAll() {
 darkQuery.addEventListener("change", renderAll);
 new MutationObserver(renderAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
+// ---------- Umfrage: Stimmen laden und abgeben ----------
+const voteForm = document.getElementById("vote-form");
+const voteMsg = document.getElementById("vote-msg");
+const voteSelect = document.getElementById("v-verein");
+const shownAt = Date.now();
+voteSelect.insertAdjacentHTML("beforeend", [...clubs].sort((a, b) => a.name.localeCompare(b.name, "de"))
+  .map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("") + `<option value="andere">Anderer Verein</option>`);
+
+function applyVotes(data) {
+  const K = kreisIds.length;
+  const v = { counts: new Float64Array(K * C), n: new Float64Array(K), total: 0 };
+  for (const [ags, byClub] of Object.entries(data.kreise || {})) {
+    const k = kreisIndex.get(ags);
+    if (k == null) continue;
+    for (const [id, cnt] of Object.entries(byClub)) {
+      const n = Number(cnt);
+      if (!(n > 0)) continue;
+      const c = clubIdx.get(id);
+      if (c != null) v.counts[k * C + c] += n;
+      v.n[k] += n;
+      v.total += n;
+    }
+  }
+  const first = !votes;
+  votes = v;
+  if (first) renderSliders();
+  shares = compute();
+  renderAll();
+}
+async function loadVotes() {
+  try {
+    const res = await fetch(API + "stimmen", { headers: { Accept: "application/json" } });
+    if (!res.ok || !(res.headers.get("Content-Type") || "").includes("json")) throw new Error(res.status);
+    applyVotes(await res.json());
+    document.getElementById("vote-card").classList.remove("offline");
+  } catch {
+    // Kein Umfrage-Dienst (z. B. GitHub Pages oder Vorschau): Karte läuft als reines Modell
+    document.getElementById("vote-card").classList.add("offline");
+    voteMsg.textContent = "Die Umfrage ist in dieser Vorschau noch nicht aktiv. Die Karte zeigt das reine Modell.";
+    voteForm.querySelector("button").disabled = true;
+  }
+}
+function showThanks(saved) {
+  const club = clubs[clubIdx.get(saved.verein)];
+  voteMsg.textContent = `Danke! Deine Stimme${club ? " für " + club.kurz : ""} zählt für ${saved.name || "deinen Landkreis"}.`;
+  voteMsg.className = "ok";
+}
+voteForm.addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const plz = document.getElementById("v-plz").value.trim();
+  const verein = voteSelect.value;
+  voteMsg.className = "";
+  if (!/^\d{5}$/.test(plz)) { voteMsg.textContent = "Bitte eine fünfstellige Postleitzahl angeben."; return document.getElementById("v-plz").focus(); }
+  if (!verein) { voteMsg.textContent = "Bitte einen Verein wählen."; return voteSelect.focus(); }
+  const btn = voteForm.querySelector("button");
+  btn.disabled = true;
+  voteMsg.textContent = "Wird gesendet …";
+  try {
+    const res = await fetch(API + "stimme", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ plz, verein, hp: document.getElementById("v-hp").value, t: Date.now() - shownAt }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 201) {
+      const saved = { verein, name: body.name, kreis: body.kreis };
+      showThanks(saved);
+      // Sofort sichtbar machen, ohne auf den Server-Cache zu warten
+      if (body.kreis && votes && kreisIndex.has(body.kreis)) {
+        const k = kreisIndex.get(body.kreis), c = clubIdx.get(verein);
+        if (c != null) votes.counts[k * C + c] += 1;
+        votes.n[k] += 1;
+        votes.total += 1;
+        shares = compute();
+        renderAll();
+        select(body.kreis, { zoomTo: true });
+      }
+      voteForm.reset();
+    } else {
+      voteMsg.textContent = body.fehler || "Das hat nicht geklappt. Bitte später noch einmal versuchen.";
+      voteMsg.className = "fail";
+    }
+  } catch {
+    voteMsg.textContent = "Keine Verbindung zur Umfrage. Bitte später noch einmal versuchen.";
+    voteMsg.className = "fail";
+  } finally {
+    btn.disabled = document.getElementById("vote-card").classList.contains("offline");
+  }
+});
+
 layout();
 renderSliders();
 renderAll();
 loader.hidden = true;
+loadVotes();
 // Direktlink: #ort=<Gemeinde-AGS> oder #kreis=<Kreis-AGS>
 {
   const [, key, val] = location.hash.match(/^#(ort|kreis)=(\d+)$/) || [];

@@ -112,6 +112,20 @@ button.row:hover { background: var(--soft); }
 .pin path { fill: var(--ink); stroke: var(--card); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .pin circle { fill: var(--card); }
 
+/* Umfrage */
+.vote { display: grid; gap: 4px; margin: 10px 0 6px; }
+.vote label { font-size: 14px; font-weight: 500; margin-top: 6px; }
+.vote input, .vote select { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 16px; }
+.vote .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.primary { margin-top: 12px; min-height: 44px; border: 0; border-radius: 8px; background: var(--pitch); color: var(--pitch-ink); font-weight: 600; cursor: pointer; }
+.primary:hover { filter: brightness(1.1); }
+.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+#vote-msg { margin: 8px 0 0; font-size: 14px; min-height: 1.5em; }
+#vote-msg.ok { color: var(--ok); }
+#vote-msg.fail { color: var(--fail); }
+#vote-card.offline #vote-msg { color: var(--ink-2); }
+.vote-note { margin: 6px 0 0; }
+
 /* Regler */
 .slider { margin-bottom: 14px; }
 .slider label { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 500; }
@@ -132,3 +146,11 @@ button.row:hover { background: var(--soft); }
 @media (max-width: 700px) { .map-tools { position: static; background: none; padding: 0 12px 4px; } }
 /* Auf dem Handy steht die Ortssuche über der Karte (am Dateiende, damit es .side überschreibt) */
 @media (max-width: 960px) { .side { display: contents; } #detail-card { order: -1; } }
+
+/* Rechtliche Seiten */
+.legal { max-width: 760px; padding-block: 20px 40px; font-size: 16px; }
+.legal h2 { font-size: 18px; margin: 28px 0 8px; }
+.legal p, .legal li { line-height: 1.6; }
+.legal .lead { font-size: 17px; }
+.legal mark { background: light-dark(#fff1a8, #5a4b00); color: inherit; padding: 0 3px; border-radius: 3px; }
+.band .kicker a { color: var(--pitch-2); }

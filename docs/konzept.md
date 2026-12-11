@@ -48,7 +48,7 @@ Die Liga wird nur als Label angezeigt.
 | 2 | Basismodell + Karte (Dominanz, Anteile, Sättigung, Regler, Vereinsfokus, Duell, Stadien) | erledigt |
 | 3 | Fanclub-Daten (Pilot), Abgleich mit den Grenzfällen, Kalibrierung | erledigt (Pilot BVB, siehe [fanclubs.md](fanclubs.md)) |
 | 4 | Ortssuche, Feinschliff der Farben | erledigt |
-| 5 | Crowdsourcing (PLZ + Verein), Spam-Schutz, Impressum/Datenschutz, Launch | offen |
+| 5 | Crowdsourcing (PLZ + Verein), Spam-Schutz, Impressum/Datenschutz, Launch | gebaut; Deploy auf eigenen Server und Launch offen, siehe [betrieb.md](betrieb.md) |
 
 ## Erkenntnis aus dem Rohtest (Stufe 1)
 
@@ -106,3 +106,21 @@ erst beim ersten Ziffern-Tippen geladen, rund 250 KB. Ein Treffer zoomt auf den 
 Pin und zeigt die Anteile genau für diese Gemeinde, darunter den Kreis zum Vergleich. Umlaute dürfen
 ausgeschrieben werden („Muenchen“). Direktlinks: `#ort=<Gemeindeschlüssel>` oder
 `#kreis=<Kreisschlüssel>`. Auf dem Handy steht die Suche über der Karte.
+
+## Stufe 5: Umfrage
+
+- **Abfrage:** nur PLZ und Verein (59 Vereine plus „Anderer Verein“). Gespeichert werden Landkreis,
+  Verein und volle Stunde. Die PLZ wird verworfen.
+- **Einrechnen:** je Landkreis `(n0 · Modell + Stimmen) / (n0 + Stimmenzahl)`. Das Modell zählt also
+  wie n0 Stimmen (Start 50, Regler „Gewicht des Modells gegen die Umfrage“). „Anderer Verein“ zählt
+  in der Stimmenzahl mit, deshalb sinken dort alle 59 Anteile gemeinsam. Gemeinden bekommen die
+  Stimmen ihres Kreises. Der Grenzfall-Check läuft auf den eingerechneten Werten.
+  Das Python-Modell kennt die Umfrage nicht; sie wird nur im Browser eingerechnet.
+- **Spam-Schutz:** Honeypot-Feld, Mindestzeit 2 s, höchstens 5 Stimmen pro Stunde und 20 pro Tag
+  je Anschluss (IP nur gehasht im Arbeitsspeicher). Bots bekommen eine Scheinbestätigung.
+  Gegen gezielte Angriffe hilft Moderation (`server/admin.py`).
+- **Ohne Dienst** (GitHub Pages, Vorschau) zeigt die Seite das reine Modell, das Formular ist deaktiviert.
+- **Datenschutz:** keine Cookies, kein localStorage, keine externen Anfragen. Schriften liegen
+  selbst gehostet in `web/fonts/` (Fontsource, OFL).
+- **Rechtliches:** `impressum.html` und `datenschutz.html` sind Vorlagen mit gelb markierten Lücken.
+  Keine Rechtsberatung.

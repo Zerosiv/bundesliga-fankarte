@@ -1,0 +1,18 @@
+# Fankarte auf dem eigenen Server: Webseite + Umfrage in einem Container.
+# Erreichbar nur auf 127.0.0.1:8787, davor gehört ein Reverse Proxy (tailscale serve oder Caddy).
+services:
+  fankarte:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      # 1 nur, wenn ein eigener Reverse Proxy davor X-Forwarded-For setzt (Caddy, nginx)
+      FANKARTE_TRUST_PROXY: "${FANKARTE_TRUST_PROXY:-0}"
+    volumes:
+      - stimmen:/var/lib/fankarte
+      - ./:/site:ro
+volumes:
+  stimmen:

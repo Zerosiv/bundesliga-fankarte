@@ -67,6 +67,7 @@ Links:
 - Postleitzahlen: [GeoNames](https://www.geonames.org/), CC BY 4.0, über den GitHub-Spiegel
   zauberware/postal-codes-json-xml-csv. Namensnennung steht im Fußbereich der Karte.
 - Fanclubs: Aus der öffentlichen BVB-Fanclub-Karte werden nur Anzahlen je Gemeinde abgeleitet, ohne Namen oder Kontakte.
+- Schriften: Barlow Condensed und Inter, SIL Open Font License 1.1, selbst gehostet über Fontsource.
 - Vereinslogos werden bewusst nicht verwendet (Markenrecht), nur Namen und Farben.
 
 ## Netzwerk

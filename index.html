@@ -7,9 +7,7 @@
   <meta name="claude:search" content="Interaktive Deutschlandkarte der 400 Landkreise, eingefärbt nach dem Fußballverein mit den meisten geschätzten Fans. Man sucht einen Ort oder eine Postleitzahl, vergleicht zwei Vereine im Duell und spielt mit den Reglern des Fan-Modells. Eine Choroplethenkarte im Stil einer Wahlkarte, mit grünem Kopfband und Vereinsfarben.">
   <meta name="description" content="Welcher Verein regiert welchen Landkreis? Ein Modell der Fan-Einzugsgebiete von 59 deutschen Fußballvereinen.">
   <meta name="color-scheme" content="light dark">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="web/fonts/fonts.css">
   <link rel="stylesheet" href="web/style.css">
 </head>
 <body>
@@ -63,6 +61,22 @@
         <div id="detail" aria-live="polite"></div>
       </section>
 
+      <section class="card" id="vote-card" aria-labelledby="vote-title">
+        <h2 id="vote-title">Mitmachen</h2>
+        <p class="muted small">Für welchen Verein schlägt dein Herz? Aus deiner Postleitzahl wird sofort der Landkreis.
+          Gespeichert werden nur Landkreis und Verein, keine IP-Adresse.</p>
+        <form id="vote-form" class="vote" novalidate>
+          <label for="v-plz">Postleitzahl</label>
+          <input id="v-plz" name="plz" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="z. B. 45879">
+          <label for="v-verein">Verein</label>
+          <select id="v-verein" name="verein"><option value="">Bitte wählen …</option></select>
+          <div class="hp" aria-hidden="true"><label for="v-hp">Dieses Feld bitte leer lassen</label><input id="v-hp" name="website" tabindex="-1" autocomplete="off"></div>
+          <button type="submit" class="primary">Stimme abgeben</button>
+          <p id="vote-msg" role="status" aria-live="polite"></p>
+        </form>
+        <p class="muted small"><a href="datenschutz.html">Was mit deiner Angabe passiert</a></p>
+      </section>
+
       <section class="card" aria-labelledby="slider-title">
         <h2 id="slider-title">Modell-Regler</h2>
         <div id="sliders"></div>
@@ -82,7 +96,8 @@
     Vereinsdaten: Wikipedia (CC BY-SA 4.0), Wikidata ·
     Postleitzahlen: <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0) ·
     Methodik und Code auf <a href="https://github.com/Zerosiv/bundesliga-fankarte">GitHub</a> ·
-    Hobbyprojekt ohne Verbindung zu Vereinen oder Ligen.
+    Hobbyprojekt ohne Verbindung zu Vereinen oder Ligen ·
+    <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a>
   </footer>
 
   <script src="web/vendor/d3.min.js"></script>

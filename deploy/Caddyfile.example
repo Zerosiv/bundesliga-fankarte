@@ -1,0 +1,7 @@
+# Erst für den öffentlichen Start: Caddy holt das TLS-Zertifikat selbst.
+# Im Container dann FANKARTE_TRUST_PROXY=1 setzen (z. B. in einer .env neben docker-compose.yml).
+fankarte.example.org {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8787
+	# Zugriffslog ohne IP-Adressen: Caddy loggt standardmäßig gar nicht, solange kein "log" gesetzt ist.
+}

@@ -1,0 +1,9 @@
+[Unit]
+Description=Fankarte: neue Version von GitHub holen
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+# Pfad anpassen, falls das Repo woanders liegt
+ExecStart=/srv/bundesliga-fankarte/deploy/fankarte-update.sh

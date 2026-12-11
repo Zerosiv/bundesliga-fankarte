@@ -1,0 +1,5 @@
+.git
+node_modules
+pipeline/cache
+server/stimmen.sqlite*
+**/__pycache__

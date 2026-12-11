@@ -2,3 +2,4 @@ node_modules/
 pipeline/cache/
 __pycache__/
 .DS_Store
+server/stimmen.sqlite*
